@@ -65,6 +65,7 @@ creation workflows, especially:
 - `bs-create-list-form`
 - `bs-create-edit-form`
 - `bs-create-fill-workflow`
+- `bs-create-delete-workflow`
 - `bs-excel-import-to-detail`
 - `bs-refactor-to-shared-modules`
 

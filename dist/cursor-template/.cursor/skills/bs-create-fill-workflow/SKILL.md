@@ -1,21 +1,14 @@
 ---
 name: bs-create-fill-workflow
 description: >-
-  Create a BaSYS workflow (процесс) that performs an initial / bulk fill of a
-  storable metaobject — enum (перечисление), catalog (справочник) or register
-  (регистр с независимой записью) — from a list of values supplied by the user.
-  The workflow has two steps: a java_script step that builds a DataTable with
-  the rows in code, and a data_object_loader step that creates the objects in
-  Create mode (saveRegime = 1) so re-running the process does not duplicate
-  existing rows. Use when the user asks to create a workflow / процесс that
-  fills / заполняет / наполняет / прогружает / создаёт начальные значения
-  перечисления, справочника или регистра, для первоначального заполнения /
-  initial fill / seed / bulk insert / load list of values into an enum /
-  catalog / register. The user MUST explicitly name the target metaobject and
-  provide the data — the skill does not invent values. Does NOT cover
-  operations (документы), records (регистры записей — write through operations'
-  recordsSettings), Excel import (see bs-excel-import-to-detail), HTTP imports
-  or per-row processing inside an iterator.
+  Create a BaSYS workflow (процесс) for initial or bulk filling of an enum
+  (перечисление), catalog (справочник), or independent register (регистр с
+  независимой записью). Use for первоначальное заполнение, initial fill,
+  seeding, or bulk insert from a fixed list supplied by the user. The user
+  names the target metaobject and supplies the values. A java_script step
+  builds the rows and data_object_loader saves them in Create mode
+  (saveRegime = 1) to avoid duplicates on re-run. See bs-excel-import-to-detail
+  for Excel-driven imports.
 ---
 
 # Create Fill Workflow (Процесс первоначального заполнения)
@@ -312,6 +305,7 @@ Copy and track:
 
 ## Out of Scope
 
+- **Data object deletion** — use [bs-create-delete-workflow](../bs-create-delete-workflow/SKILL.md).
 - **Operations / documents (документы)** — нельзя «залить» через data_object_loader как ряд строк-документов с автоматическими записями в регистрах; для bootstrap-операций нужен отдельный сценарий (вне этой skill).
 - **Records registers (регистры записей)** — записываются автоматически при проведении операций через `recordsSettings`. Прямая загрузка через loader не предусмотрена.
 - **Excel-driven import** — см. [bs-excel-import-to-detail](../bs-excel-import-to-detail/SKILL.md).

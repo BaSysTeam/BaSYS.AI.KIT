@@ -63,7 +63,7 @@ git status --porcelain
 | Где | Файлы / поля |
 | :-- | :----------- |
 | Команды | `*.command.*.bjs` |
-| Шаги процессов | `workflow.*.step.*.bjs`; поля `condition`, `expression`, тексты `message` / HTTP / SMTP в `workflow.*.json` |
+| Шаги процессов | `workflow.*.step.*.bjs`; поля `condition`, `expression`, тексты `message` / HTTP / SMTP и выражение `sourcePath` шага `data_object_delete` в `workflow.*.json` |
 | Источники записей | `*.records_source.*.bjs`; `expression` колонок в `recordsSettings` |
 | Источники данных | `*.data_source.*.bjs` (data_view, excel_report, print_form) |
 | Формы | `*.form.*.vue`, `*.form.*.json` (выражения в `properties`), `*.on_initialized.bjs` |
@@ -127,8 +127,9 @@ rg -n '\$m\.' .
 
 | Место вызова | Среда |
 | :----------- | :---- |
-| Шаг процесса без `await` в тексте | ClearScript: BaSYS.FX есть, `from()` **нет** |
-| Шаг процесса с `await` | Node: всё есть |
+| Шаг `java_script` без `await` | ClearScript с BaSYS.FX, без `from()` |
+| Шаг `java_script` с `await` | Node: всё есть |
+| `sourcePath` шага `data_object_delete` | Синхронный ClearScript с BaSYS.FX, без `from()` |
 | Источник данных без `await` / с `await` | ClearScript / Node |
 | Источник записей | ClearScript: `from()` **нет** |
 | Формула колонки при записи движений | Jint: BaSYS.FX **частично**, `from()` **нет** |
@@ -138,6 +139,7 @@ rg -n '\$m\.' .
 
 - Функция без обращения к БД остаётся **синхронной** — тогда она работает в любой среде.
 - Функция с `from()` — `async`, во **всех** местах вызова добавляется `await`. Её нельзя вызывать из источников записей и формул при записи движений; если такой вызов нужен — функцию не выносить либо разделить на чистую часть (в модуль) и загрузку (остаётся на месте).
+- Если для `data_object_delete` нужен асинхронный запрос, выполни его в предыдущем шаге `java_script` и передай результат в `sourcePath` выражением `_data.<имя_шага>`.
 - Функция, вызываемая из Jint-формулы, не использует `createTable`, `format*`, `from`.
 - Контекст (`$h`, `$t`, `$r`, `_parameters`, `_data`, `_filters`, `this`) в модуле невидим — всё, что функция читала из контекста, становится параметром.
 

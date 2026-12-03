@@ -118,8 +118,9 @@ function positionKey(row) { /* ... */ }
 
 | Environment | BaSYS.FX | `from()` | `$m` |
 | :---------- | :------- | :------- | :--- |
-| Workflow step without `await` (ClearScript) | yes | **no** | yes |
-| Workflow step with `await` (Node) | yes | yes | yes |
+| `java_script` step without `await` (ClearScript) | yes | **no** | yes |
+| `java_script` step with `await` (Node) | yes | yes | yes |
+| `sourcePath` of `data_object_delete` (synchronous ClearScript) | yes | **no** | yes |
 | Data source of data view / Excel report / print form without `await` (ClearScript) | yes | **no** | yes |
 | Data source with `await` (Node) | yes | yes | yes |
 | Records source (ClearScript) | yes | **no** | yes |
@@ -129,7 +130,7 @@ function positionKey(row) { /* ... */ }
 
 Consequences:
 
-- **A function that uses `from()` must be `async`** and must be called with `await` — from a workflow step (the `await` switches the step to Node), from a data source with `await`, or from the browser. Called synchronously it returns a `Promise` instead of a value. Never call such functions from records sources or from formulas evaluated while writing records.
+- **A function that uses `from()` must be `async`** and must be called with `await` — from a `java_script` step (the `await` switches the step to Node), from a data source with `await`, or from the browser. Called synchronously it returns a `Promise` instead of a value. Never call such functions from records sources or from formulas evaluated while writing records.
 - **Formulas evaluated while writing records (Jint)** have only `isEmpty`, `isNotEmpty`, `iif`, `ifs`, `dateTimeNow`, `dateDifference` and date extensions from BaSYS.FX. Keep helpers used by those formulas within that subset, including when a similar browser formula uses `round` or `formatNumber`.
 - Keep **pure helpers** synchronous and pass context via arguments. Split DB-loading helpers into separate `async` functions. Verify that each caller has the required BaSYS.FX version and functions.
 - Pass the operation metaobject explicitly as the second argument to `moment(header, metaObject)` inside a shared module. Browser formulas and commands can infer it from their own operation context. [BaSYS.FX examples and compatibility notes](../../skills/bs-refactor-to-shared-modules/fx-equivalents.md).

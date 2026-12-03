@@ -1,5 +1,5 @@
 ---
-description: Conventions for creating and editing workflow (Процесс) metaobjects in BaSYS. Workflows are server-side pipelines of sequential steps — JavaScript scripts, conditions, iterators, data loaders, file readers, Excel mappings, HTTP connectors and SMTP senders. Consult whenever the user asks to create, modify or debug a workflow (процесс), or when editing files under `workflow/` or files matching `workflow.*.step.*.bjs`.
+description: Conventions for creating and editing workflow (Процесс) metaobjects in BaSYS. Workflows are server-side pipelines of sequential steps — JavaScript scripts, conditions, iterators, data loading and deletion, file readers, Excel mappings, HTTP connectors and SMTP senders. Consult whenever the user asks to create, modify or debug a workflow (процесс), or when editing files under `workflow/` or files matching `workflow.*.step.*.bjs`.
 globs: workflow/**/*
 alwaysApply: false
 ---
@@ -50,6 +50,7 @@ Every step that produces a result stores it under its `name` in a shared `_data`
 | `iterator` | `07e698af-d11b-454b-a7f4-577a0439e92c` | Loop over rows of a DataTable / array. |
 | `iterator_stop` | `ac090927-e291-4421-b9aa-351b8fa51770` | End of the iterator body. |
 | `data_object_loader` | `a7edd0be-6f12-4fac-b88a-4f83acc7dacb` | Create / update data objects from a data source. |
+| `data_object_delete` | `3e8b2c71-5d4a-4f0b-9c6e-1a7d2f9b4e53` | Delete data objects of one metaobject by primary key. |
 | `read_file` | `800c9045-1c1c-46d0-a15f-968a43220d1a` | Read a file (interactive upload or attached file). |
 | `excel_mapping` | `762db492-58b2-4e7e-86ca-0b80b0e3aaae` | Parse an Excel file into a DataTable. |
 | `http_connector` | `bb368829-007d-4b8e-87ce-1dadee75c7c3` | Make an HTTP request. |
@@ -144,6 +145,44 @@ Creates or updates data objects from a data source. Type-specific fields:
 `FieldMappingRow` shape: `uid`, `sourceFieldName`, `destinationFieldName`, `defaultValue`, `searchBy` (for reference-type fields), `dataTypeUid`, `createIfNotExist`.
 
 `DetailsTableLoadSettings` shape: `tableUid` (destination detail table), `sourcePath` (field on source row that holds child rows), `mapping` (array of `FieldMappingRow`).
+
+## Data Object Delete (`data_object_delete`)
+
+Deletes objects of one storable metaobject by primary key.
+
+| Field | Description |
+| :---- | :---------- |
+| `metaObjectKindUid` | UID of the target kind with `storeData = true`. |
+| `metaObjectUid` | UID of the target metaobject of that kind. |
+| `sourcePath` | Required synchronous JavaScript expression. Use `_data.objects_to_delete` for a previous step, `_parameters.objectId` for a parameter, or a synchronous `$m` call. Supply the full `_data.<stepName>` expression when reading a previous result. |
+| `identifierField` | Optional case-insensitive field or column name in the input. Leave empty to read the field named after the target primary key. Scalar inputs are already key values. |
+
+`sourcePath` accepts a scalar primary key, an object containing a key, an array of either form, or a query DataTable. Use a preceding `java_script` step for queries that require `await`. If that query aliases the primary key as `record_id`, set `identifierField` to `record_id`. Values are converted to the primary key type and deduplicated after conversion.
+
+The target kind determines how deletion works. Reference objects go to the trash. Non-reference objects and their detail rows are deleted permanently. Deleting a posted operation removes its register movements and clears its posting flag. Restoring it from the trash leaves the movements deleted. This system step bypasses the user's delete permission check and `delete` triggers.
+
+An empty array or DataTable produces an empty result and execution continues. A missing or invalid source expression, a `null` or `undefined` result, or invalid target metadata terminates the workflow. Errors for individual IDs are logged and processing continues with the remaining IDs. `_data.<stepName>` contains only successful deletions, each with `EditEvent = Delete`. An object already in the trash is skipped.
+
+Each deletion is atomic per object. A failed deletion rolls back changes for that object and preserves earlier successful deletions. The workflow log includes per-item outcomes and summary counts. Successful deletions and deletion errors with a valid ID also write `DataObjectDelete` events. When history is enabled, it stores the pre-delete snapshot including detail rows.
+
+Example step consuming the output of `objects_to_delete`.
+
+```json
+{
+  "uid": "<new-step-uid>",
+  "previousStepUid": "<uid-of-objects-to-delete-step>",
+  "kindUid": "3e8b2c71-5d4a-4f0b-9c6e-1a7d2f9b4e53",
+  "kindName": "data_object_delete",
+  "title": "Удалить устаревшие записи",
+  "name": "delete_old",
+  "memo": "Удаление записей по подготовленному списку ключей",
+  "isActive": true,
+  "metaObjectKindUid": "<target-kind-uid>",
+  "metaObjectUid": "<target-metaobject-uid>",
+  "sourcePath": "_data.objects_to_delete",
+  "identifierField": ""
+}
+```
 
 ## Read File (`read_file`)
 
