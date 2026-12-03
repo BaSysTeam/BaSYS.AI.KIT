@@ -47,7 +47,7 @@ Rules:
 
 - Prefer the BaSYS query builder (`from('kind.name').…query()`) over plain JS for DB access. See https://basysteam.github.io/BaSys.Docs/ru/calculations/queryBuilder.html.
 - Two implicit variables are always available inside a data source script:
-  - `_filters` — current values of the panel filters (if any are configured in `filters`). Pass them into queries via `.parameter()`.
+  - `_filters` — object keyed by the configured panel filter names. Use `.withFilters(_filters)` to apply the configured filters, or `.parameter('name', _filters.name.value)` for a custom condition. When handling a filter separately, omit it from the standard filters with `.withFilters(_filters, ['name'])`.
   - `_data` — results of **other** data sources of the same panel, addressable by data source `name` (e.g. `_data.contracts`). One data source may build on top of another's result; the platform resolves the execution order automatically based on usage.
 - Give every data source a meaningful `name` (snake_case English) — it becomes the key on `_data`, the last segment of the `.bjs` filename, and is referenced by indicators.
 - Fill `memo` with a short description of what the source returns.

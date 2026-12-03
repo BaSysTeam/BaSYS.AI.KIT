@@ -45,15 +45,16 @@ Logic in BaSYS is written in **JavaScript**. For domain tasks the platform provi
 
 - working with tabular data,
 - executing database queries,
-- working with dates and other utilities.
+- working with dates, decimal rounding and formatting.
 
 Library documentation: https://basysteam.github.io/BaSys.Docs/ru/calculations/
 
 Rules:
 
-- In `.bjs` and `.vue` files, **prefer `BaSYS.FX` functions** over plain JS for tabular data, queries and date manipulation when an equivalent exists.
+- In `.bjs` and `.vue` files, **prefer `BaSYS.FX` functions** for tabular data, queries, date manipulation, decimal rounding and formatting when the behavior matches.
 - Do not introduce third-party npm dependencies — the runtime is provided by the platform.
-- Verify any unfamiliar `BaSYS.FX` function against the documentation before use.
+- Verify the BaSYS.FX version bundled with the target platform and check which functions it exposes to the script. With BaSYS.FX 1.1.0, use `round` for numeric results when decimal ties must round away from zero and `formatNumber` for display text. Use `DataTable.orderBy('number, period desc')` to sort a loaded table by columns.
+- In BaSYS.FX 1.1.0, `whereAnd` and `whereOr` group the accumulated condition and each new fragment. Check mixed chains when upgrading or refactoring. For register balances and turnover, use `moment` with `beforeMoment`, `upToMoment`, `fromMoment` or `afterMoment` on servers that support query boundaries. [BaSYS.FX examples and compatibility notes](../skills/bs-refactor-to-shared-modules/fx-equivalents.md).
 - For **your own** reusable code, use shared modules (`$m.<name>`, see "Shared Modules" below) instead of copying functions, constants and hard-coded UIDs between scripts. When refactoring, first replace hand-written code that duplicates a BaSYS.FX function with the library call ([index](https://basysteam.github.io/BaSys.Docs/ru/calculations/methodsIndex.html)), then extract the remaining duplicated logic into a shared module — follow the **`bs-refactor-to-shared-modules`** skill.
 
 # Naming

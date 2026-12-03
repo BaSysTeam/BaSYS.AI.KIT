@@ -56,7 +56,7 @@ Key rules:
 - The `expression` field must contain the **filename** of the `.bjs` script (not the script body). Create both the `dataSources` entry **and** the corresponding `.bjs` file. File naming: `excel_report.{objectName}.data_source.{dataSourceName}.bjs`.
 - The script **must `return`** its result.
 - Three implicit variables are available inside a data source script:
-  - `_filters` — array of active filter values. Pass into the query builder via `.withFilters(_filters)`.
+  - `_filters` — object keyed by filter name. Read an individual value as `_filters.<name>.value` or pass the object to `.withFilters(_filters)`.
   - `_data` — dictionary of results of **earlier** data sources, addressable by their `name` (e.g. `_data.rows`).
   - `_parameters` — dictionary of call parameters (rarely used).
 - Prefer the BaSYS query builder (`from('kind.name').…query()`) over plain JS for DB access. See https://basysteam.github.io/BaSys.Docs/ru/calculations/queryBuilder.html.
@@ -143,7 +143,7 @@ In the template, `rows` is a named range with cells like `{{item["contract_displ
 | `required`                  | If `true`, the report will not build until the user fills this filter.                                                                   |
 | `availableComparisonKinds`  | Optional whitelist of operators offered in the UI (empty array = all kinds available).                                                   |
 
-Active filter values are passed into every data source through the implicit `_filters` array and are applied to the query builder via `.withFilters(_filters)`. The query builder will look up each filter by its `name` and apply the right column / operator pair, so the filter `name` must match the column key produced by `select` (or by `getDisplays`).
+Pass `_filters` to `.withFilters(_filters)` to send the configured filters to the server. It applies active filters to the source column named by `dataPath` or, if that is empty, the filter's `name`. Use `.withFilters(_filters, ['period'])` to skip a filter by name when the query already handles it separately, for example with date boundaries.
 
 For a deeper description of filter setup and the available control kinds see the BaSYS docs on configurable filters.
 

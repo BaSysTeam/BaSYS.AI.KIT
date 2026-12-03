@@ -126,8 +126,9 @@ function positionKey(row) { /* ... */ }
 Consequences:
 
 - **A function that uses `from()` must be `async`** and must be called with `await` — from a workflow step (the `await` switches the step to Node), from a data source with `await`, or from the browser. Called synchronously it returns a `Promise` instead of a value. Never call such functions from records sources or from formulas evaluated while writing records.
-- **Formulas evaluated while writing records (Jint)** have only `isEmpty`, `isNotEmpty`, `iif`, `ifs`, `dateTimeNow`, `dateDifference` and date extensions. Functions that use `createTable`, `format*` or `from` must not be called from there. Keep functions intended for such formulas pure and minimal.
-- Keep **pure helpers** (no DB access, context via arguments) synchronous — they then work in every environment. Split DB-loading helpers into separate `async` functions.
+- **Formulas evaluated while writing records (Jint)** have only `isEmpty`, `isNotEmpty`, `iif`, `ifs`, `dateTimeNow`, `dateDifference` and date extensions from BaSYS.FX. Keep helpers used by those formulas within that subset, including when a similar browser formula uses `round` or `formatNumber`.
+- Keep **pure helpers** synchronous and pass context via arguments. Split DB-loading helpers into separate `async` functions. Verify that each caller has the required BaSYS.FX version and functions.
+- Pass the operation metaobject explicitly as the second argument to `moment(header, metaObject)` inside a shared module. Browser formulas and commands can infer it from their own operation context. [BaSYS.FX examples and compatibility notes](../skills/bs-refactor-to-shared-modules/fx-equivalents.md).
 
 ## Calling `$m`
 
@@ -174,7 +175,7 @@ When the user asks to refactor scripts (commands, workflow steps, column formula
 1. **Look for existing modules first.** Check `modules/` and grep the metadata for `$m.` before writing a new helper; extend an existing module of the same contour instead of creating a near-duplicate.
 2. **Extract duplicates.** Candidates are logic repeated in two or more places: identical helper functions copied between `.bjs` files / forms, repeated hard-coded UIDs and constants (object UIDs, enum names, magic numbers), shared key-building / parsing / mapping code, identical queries.
 3. **Make it context-free.** Replace `$h` / `$t` / `$r` / `_parameters` / `_data` / `this` reads with function parameters; the caller passes them in.
-4. **Respect the environment table.** Keep pure helpers synchronous; make `from()`-based helpers `async` and add `await` at every call site. Before moving a function, check every current caller's environment — a helper used from a records source or a records-writing formula must not rely on `from()` / `createTable` / `format*`.
+4. **Respect the environment table.** Keep pure helpers synchronous. Make `from()`-based helpers `async` and await them at every call site. In a records source, use the helpers available in ClearScript. In a records-writing formula, stay within the Jint subset.
 5. **Group by contour**, one module per functional area (e.g. `sales_common` for «Продажи»), not one module per function and not one giant module for everything.
 6. **Replace all call sites** with static `$m.<name>.<fn>(...)` references and delete the copied code; behaviour must stay identical.
 7. **Do not extract** logic used in exactly one place, one-liners already covered by BaSYS.FX (the module does not replace the library), or code tightly bound to a specific form's reactive state.
