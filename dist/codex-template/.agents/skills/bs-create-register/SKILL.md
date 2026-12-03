@@ -1,24 +1,12 @@
-﻿---
+---
 name: bs-create-register
 description: >-
-  Create a new BaSYS регистр (register metaobject) for storing manually-edited
-  auxiliary data — прайс-листы, графики, ставки налогов, скидки, настройки,
-  производственные календари и т.п. Generates the
-  register/{name}/register.{name}.json settings file with the single standard
-  column (id) and any custom header columns the user requested. Use when the
-  user asks to create / build / generate / add a register, регистр,
-  register-метаобъект, новый регистр, прайс-лист, график, ставку,
-  справочник-настройку, регистр настроек, регистр сведений. Supports adding
-  custom header columns (strings, numbers, booleans, dates, references to
-  catalogs / enums), virtual / computed columns and DB indexes. NOT to be
-  confused with the records (регистр записей) kind — registers are edited
-  manually, records are written by operations through recordsSources /
-  recordsSettings. Does NOT register the new type in system/dataTypes.json
-  (register has isReference = false), does NOT create detail tables, records
-  sources, print forms or attached files — all disabled by the kind. Custom
-  forms are rarely needed; when explicitly requested, they are wired through
-  listFormUid / itemFormUid by the separate bs-create-list-form /
-  bs-create-edit-form skills.
+  Create a BaSYS регистр (register metaobject) for data that users edit
+  independently, including прайс-листы, графики, ставки, производственные
+  календари and настройки. Generates register/{name}/register.{name}.json
+  with the standard id column and user-requested stored or computed columns.
+  Supports indexes and unique constraints from the saved kind and business
+  keys defined for the new register.
 ---
 
 # Create Register (Регистр)
@@ -61,7 +49,7 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 
 1. **`name`** (технический идентификатор) — обязательно. Английский `snake_case`, ≤ 30 символов, осмысленный (`price_list`, `tax_rate`, `discount`, `work_calendar`, `working_hours`). Не угадывай. Если в репозитории уже есть папки в `register/` с кириллическими именами — считай их legacy и не трогай; **новые** регистры пишутся по правилу из `general-conventions`.
 2. **`title`** (человекочитаемое имя) — обязательно. Любой язык, обычно русский (`Прайс-лист`, `Ставки налогов`, `Производственный календарь`). Используй существительное в форме, привычной пользователю для регистра данных.
-3. **Колонки шапки** — обязательно. У регистра почти всегда есть пользовательские поля помимо стандартного `id` (иначе хранить нечего). Собери для каждой: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на справочник / перечисление), `required`, `unique`, `stringLength` / `numberDigits`, нужен ли индекс, `memo`.
+3. **Колонки шапки** — обязательно. У регистра почти всегда есть пользовательские поля помимо стандартного `id` (иначе хранить нечего). Собери для каждой: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на справочник / перечисление), `required`, `stringLength` / `numberDigits`, нужен ли индекс, `memo`.
 4. **`memo`** на метаобъект — опционально, короткое русское описание назначения регистра. По умолчанию `""`.
 
 Не спрашивай о записях / проведении, печатных формах, прикреплённых файлах, табличных частях — всё это отключено видом. Не спрашивай про формы — по умолчанию используется автоформа платформы; формы создаются отдельными навыками `bs-create-list-form` / `bs-create-edit-form` только если пользователь явно попросил.
@@ -90,9 +78,9 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 
 ## Skeleton
 
-Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса. Все UID уникальны в пределах файла.
+Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса и ограничения уникальности. Все UID уникальны в пределах файла.
 
-Свойства стандартной колонки `id` (`name`, `title`, `dataSettings`, `renderSettings`) копируются **дословно** из `system/kinds/kind.register.json`. Только собственный `uid` колонки генерируется заново; `standardColumnUid` — это исходный `uid` стандартной колонки из вида.
+Свойства стандартной колонки `id` (`name`, `title`, `dataSettings`, `renderSettings`) копируются из `system/kinds/kind.register.json` без устаревшего `dataSettings.unique`. Сгенерируй новый `uid` колонки и сохрани исходный `uid` стандартной колонки в `standardColumnUid`.
 
 ```json
 {
@@ -116,7 +104,8 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
     "memo": "",
     "autoClearMethod": 0,
     "columns": [ /* 1 стандартная колонка id + кастомные колонки, см. ниже */ ],
-    "indexes": [ /* пусто по умолчанию; индексы добавляются только для кастомных колонок, по которым ведётся поиск/фильтр */ ]
+    "indexes": [ /* индексы вида и индексы шапки */ ],
+    "uniqueConstraints": [ /* ограничения вида и ограничения шапки */ ]
   },
   "detailTables": [],
   "commands": [],
@@ -134,10 +123,10 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 | Поле               | Значение                                                                                            |
 | ------------------ | --------------------------------------------------------------------------------------------------- |
 | `standardColumnUid`| `96b5f50b-98de-43fb-aea5-70fc29a35763`                                                              |
-| `dataSettings`     | Целое число (long) (`daa57cb0-32eb-4709-b61f-4ea023ae31c3`), `stringLength: 100`, `numberDigits: 2`, **`primaryKey: true`**, `required: false`, `unique: false`, `defaultValue: null` |
+| `dataSettings`     | Целое число (long) (`daa57cb0-32eb-4709-b61f-4ea023ae31c3`), `stringLength: 100`, `numberDigits: 2`, **`primaryKey: true`**, `required: false`, `defaultValue: null` |
 | `renderSettings`   | `controlKindUid: ""`, `showInItem: true`, `showInList: true`, `listColumnWidth: ""`                |
 
-`hasIndex` у стандартной колонки `id` в `kind.register.json` — `false`, поэтому **стандартных индексов нет**. Массив `indexes` по умолчанию пустой `[]`.
+Перенеси `indexes` и `uniqueConstraints` из `kind.register.json` в шапку по [правилу индексов и ограничений уникальности](../../references/basys/table-uniqueness-and-indexes.md). У встроенного вида оба массива пусты. Для бизнес-ключа регистра добавь ограничение по одному полю или сочетанию полей с `scope: 0`.
 
 ### Custom columns (the main payload)
 
@@ -160,7 +149,6 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
     "numberDigits": 2,
     "primaryKey": false,
     "required": <bool>,
-    "unique": <bool>,
     "defaultValue": null
   },
   "renderSettings": {
@@ -193,13 +181,13 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 
 ### indexes (Optional, On-Demand)
 
-По умолчанию `indexes: []`. **Стандартных индексов у регистра нет** (у стандартной колонки `id` `hasIndex = false`). Добавляй индекс **только** для тех кастомных колонок, по которым реально ведётся поиск / фильтрация — обычно это:
+Дополнительные индексы добавляй для колонок, по которым ведётся поиск или фильтрация.
 
 - ссылочные колонки (FK), по которым часто строится выборка («все цены данного товара», «график за период по сотруднику»);
 - колонки `period` / `date` в исторических / периодических регистрах;
 - любые поля, явно отмеченные пользователем как поиск/фильтр.
 
-Структура индекса — такая же, как у стандартных индексов справочников / перечислений:
+Обычный индекс хранится в `header.indexes`.
 
 ```json
 {
@@ -241,7 +229,7 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 5. Замени `$schema` на `"../../system/schemas/metaObjectStorableSettings.schema.json"` (в файлах примеров используется более глубокий относительный путь, потому что они лежат под `.agents/skills/bs-create-register/examples/`).
 6. Для кастомных колонок: подбери `dataTypeUid` из `system/dataTypes.json` по `title` / `typeName`; никогда не оставляй иллюстративные UID из шаблона.
 7. Для ссылочных колонок: в `system/dataTypes.json` найди запись целевого справочника / перечисления / регистра по `kind` + `name`, возьми её `uid` и подставь в `dataTypeUid` колонки.
-8. Для индексов: проверь, что `columnUid` указывает на свежие UID соответствующих колонок в твоём файле.
+8. Проверь, что `columnUid` и `columnUids` ссылаются на хранимые колонки шапки.
 
 ---
 
@@ -253,7 +241,7 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 - [ ] Подтверждено, что нужен именно register, а не records (записи пишет пользователь, а не операция)
 - [ ] name (English snake_case, ≤ 30 chars) и title подтверждены
 - [ ] Папка register/{name}/ ещё не существует
-- [ ] Собран список кастомных колонок (имя/тип/required/unique/индекс/memo)
+- [ ] Собран список кастомных колонок (имя/тип/required/индекс/memo)
 - [ ] Сгенерирован uid метаобъекта (UUID v4)
 - [ ] Сгенерирован uid header (UUID v4)
 - [ ] metaObjectKindUid = f3ecb444-8e72-4387-83f1-66c712de1c32
@@ -261,7 +249,8 @@ Kind UID — `f3ecb444-8e72-4387-83f1-66c712de1c32`. Поскольку `isRefer
 - [ ] Кастомные колонки: isStandard=false, standardColumnUid=null, dataTypeUid взят из system/dataTypes.json, memo заполнен, kind=0 (если только не «виртуальная»)
 - [ ] Ссылочные колонки (если есть): dataTypeUid — это uid целевого типа из system/dataTypes.json (catalog/enum/register)
 - [ ] Виртуальные колонки (если есть): kind=1, заполнен formula с выражением на JS ($h.<имя> для других полей шапки)
-- [ ] indexes: [] (или добавлены индексы для часто фильтруемых колонок — FK, period и т.п.; columnUid указывает на свежие UID колонок)
+- [ ] Индексы и ограничения из сохранённого вида перенесены в шапку с новыми UID и ссылками на её колонки
+- [ ] Дополнительные индексы и ограничения привязаны к хранимым полям своей таблицы, области уникальности проверены
 - [ ] detailTables: [], commands: [], recordsSources: [], recordsSettings: []
 - [ ] listFormUid: null, itemFormUid: null (формы — отдельные навыки, по умолчанию автоформа)
 - [ ] orderByExpression / displayExpression: "" (если только пользователь явно не попросил другое)

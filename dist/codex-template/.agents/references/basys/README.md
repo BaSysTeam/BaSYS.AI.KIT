@@ -9,6 +9,7 @@ Use `AGENTS.md` as the entry point. It maps common task types to these files.
 ## Files
 
 - `general-conventions.md` - shared BaSYS metadata conventions.
+- `table-uniqueness-and-indexes.md` - table indexes, unique constraints, and kind defaults.
 - `commands.md` - form commands and companion command scripts.
 - `constructor-forms.md` - constructor form JSON files.
 - `programmable-forms.md` - programmable Vue forms.

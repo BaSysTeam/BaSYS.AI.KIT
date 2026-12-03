@@ -3,9 +3,9 @@ name: bs-create-enum
 description: >-
   Create a new BaSYS перечисление (enum metaobject) — generates the
   enum/{name}/enum.{name}.json settings file with the four standard columns
-  (name / is_deleted / code / title), the default indexes on is_deleted and
-  code, and registers the new type in system/dataTypes.json so it can be
-  referenced from other settings in the same editing session. Use when the
+  (name / is_deleted / code / title), copies the kind indexes and the code
+  unique constraint, and registers the new type in system/dataTypes.json
+  for use in other settings in the same editing session. Use when the
   user asks to create / build / generate / add an enum, перечисление,
   enum-метаобъект, новое перечисление, or a "вырожденный справочник с
   текстовым ключом". Supports adding optional extra header columns
@@ -38,12 +38,14 @@ Before generating anything:
 
 1. **`name`** (technical identifier) — required. English `snake_case`, ≤ 30 chars (e.g. `severity`, `task_status`, `day_kind`). Do **not** guess; ask explicitly if not provided. If the repository already contains enum folders with Cyrillic names, treat them as legacy and leave them as-is — **new** enums must follow the English `snake_case` rule from `general-conventions`.
 2. **`title`** (human-readable) — required. Any language, typically Russian (e.g. `Тип дня`, `Статус задачи`).
-3. **Extra header columns** — optional. Enums often have **none** beyond the four standard columns. Ask once: «Нужны ли дополнительные поля помимо стандартных (name / is_deleted / code / title)?». If yes, collect for each: `name` (English snake_case), `title`, data type (look up in `system/dataTypes.json`), `required`, `unique`, `stringLength` / `numberDigits` (when relevant).
+3. **Extra header columns** — optional. Enums often have **none** beyond the four standard columns. Ask once: «Нужны ли дополнительные поля помимо стандартных (name / is_deleted / code / title)?». If yes, collect for each: `name` (English snake_case), `title`, data type (look up in `system/dataTypes.json`), `required`, `stringLength` / `numberDigits` (when relevant).
 4. **`memo`** (description) — optional, default empty string. Set on the metaobject and on each new custom column.
 
 Do **not** ask about list/edit forms, detail tables, commands, records or print forms — the `enum` kind disables all of them.
 
 ---
+
+For additional business keys, identify the stored fields that must be unique together across the header.
 
 ## Pre-flight Checks
 
@@ -66,9 +68,9 @@ No `.bjs`, no `.vue`, no `*.form.*`, no `*.print_form.*` files.
 
 ## Skeleton
 
-Generate a fresh UUID v4 (lowercase, hyphenated) for **every** `uid`: the metaobject, the `header`, each column, each index. All UIDs must be unique across the file.
+Generate a fresh UUID v4 (lowercase, hyphenated) for **every** `uid`: the metaobject, the `header`, each column, each index and unique constraint. All UIDs must be unique across the file.
 
-Standard-column properties (`name`, `title`, `dataSettings`, `renderSettings`) are copied verbatim from `system/kinds/kind.enum.json`. Only the column's own `uid` is freshly generated; `standardColumnUid` is the original `uid` from the kind.
+Standard-column properties (`name`, `title`, `dataSettings`, `renderSettings`) are copied from `system/kinds/kind.enum.json` with the legacy `dataSettings.unique` omitted. Generate a new `uid` for the column and copy the kind column's `uid` into `standardColumnUid`.
 
 ```json
 {
@@ -92,7 +94,8 @@ Standard-column properties (`name`, `title`, `dataSettings`, `renderSettings`) a
     "memo": "",
     "autoClearMethod": 0,
     "columns": [ /* 4 standard columns + optional custom columns, see below */ ],
-    "indexes": [ /* 2 standard indexes + optional indexes for custom columns */ ]
+    "indexes": [ /* kind defaults and header indexes */ ],
+    "uniqueConstraints": [ /* kind defaults and header constraints */ ]
   },
   "detailTables": [],
   "commands": [],
@@ -109,25 +112,14 @@ Every column has these top-level fields: `uid` (fresh), `kind: 0`, `standardColu
 | ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | `name`       | `3cceebad-7d5a-4943-a102-6267e22227a8` | String (`0234c067-…`), `stringLength: 20`, `numberDigits: 2`, **`primaryKey: true`**                   | `showInItem: true`, `showInList: true`                                      |
 | `is_deleted` | `1e0063d0-288d-494a-8761-1185300d571d` | Bool (`4bff64cf-…`), `stringLength: 100`, `numberDigits: 2`                                            | `showInItem: false`, `showInList: false` (copy from kind — do not change)   |
-| `code`       | `e647fb57-470e-4547-9a94-2be0f3d0985e` | String (`0234c067-…`), `stringLength: 3`, `numberDigits: 2`, **`required: true`**, **`unique: true`**  | `showInItem: true`, `showInList: true`                                      |
+| `code`       | `e647fb57-470e-4547-9a94-2be0f3d0985e` | String (`0234c067-…`), `stringLength: 3`, `numberDigits: 2`, **`required: true`**  | `showInItem: true`, `showInList: true`                                      |
 | `title`      | `91a26ae4-5723-4109-8322-7e4e59129239` | String (`0234c067-…`), `stringLength: 100`, `numberDigits: 2`, **`required: true`**                    | `showInItem: true`, `showInList: true`                                      |
 
-All other `dataSettings` fields default: `primaryKey: false`, `required: false`, `unique: false`, `defaultValue: null`. All other `renderSettings` fields default: `controlKindUid: ""`, `listColumnWidth: ""`.
+All other `dataSettings` fields default: `primaryKey: false`, `required: false`, `defaultValue: null`. All other `renderSettings` fields default: `controlKindUid: ""`, `listColumnWidth: ""`.
 
-### Standard indexes (always 2)
+### Indexes and Unique Constraints
 
-One index per `hasIndex = true` standard column (in this order):
-
-```json
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of is_deleted column>", "direction": 0 } ]
-},
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of code column>",       "direction": 0 } ]
-}
-```
+Copy `indexes` and `uniqueConstraints` from `kind.enum.json` into the new header as described in [the table uniqueness and indexes rule](../../rules/bs-table-uniqueness-and-indexes.md). The built-in kind has indexes on `is_deleted` and `code`, and a one-field table-wide unique constraint on `code`. If an older kind export lacks the `code` constraint, define it explicitly in the new header. To make it the default for subsequent enums, configure the kind in the constructor and refresh the export. For additional business keys, add entries to `header.uniqueConstraints` with `scope: 0`.
 
 ### Optional Custom columns
 
@@ -150,7 +142,6 @@ Append after the four standard columns. Each entry:
     "numberDigits": 2,
     "primaryKey": false,
     "required": <bool>,
-    "unique": <bool>,
     "defaultValue": null
   },
   "renderSettings": {
@@ -165,7 +156,7 @@ Append after the four standard columns. Each entry:
 
 Pick `dataTypeUid` from `system/dataTypes.json` by `title` / `typeName`. Never invent one. Fill `memo` on every custom column. Defaults to `kind = 0` (stored); set `kind = 1` only if the user explicitly says «виртуальная».
 
-If a custom column needs a DB index (the user asked for it, or it is a frequent search/filter field), append a matching entry to `indexes` with the same shape as the standard indexes.
+If a custom column needs a DB index (the user asked for it, or it is a frequent search/filter field), append a matching entry to `indexes` with the ordered stored column UIDs.
 
 ---
 
@@ -196,7 +187,7 @@ Append exactly one object to the top-level array:
 
 Two ready-to-copy templates live next to this skill. Read them only when actually building the file — they are not preloaded with `SKILL.md`.
 
-- [examples/minimal.json](examples/minimal.json) — minimal enum: four standard columns + two standard indexes, no overrides. **Start here** for the typical case.
+- [examples/minimal.json](examples/minimal.json) — minimal enum: four standard columns + two standard indexes and a table-wide unique constraint on `code`. **Start here** for the typical case.
 - [examples/with_extras.json](examples/with_extras.json) — same skeleton plus two custom columns (`color` as plain string, `sort_order` as integer with its own index) and `orderByExpression` / `displayExpression` overrides on the metaobject. Use as a template when the user explicitly asks for extra fields, ordering or display formatting.
 
 How to use:
@@ -223,7 +214,8 @@ Copy and track:
 - [ ] Сгенерирован uid header (UUID v4)
 - [ ] 4 стандартные колонки добавлены в порядке: name, is_deleted, code, title
 - [ ] Каждая стандартная колонка: свежий uid + standardColumnUid из kind + isStandard=true + копия dataSettings/renderSettings
-- [ ] 2 стандартных индекса добавлены: на is_deleted и на code
+- [ ] Индексы и ограничения из сохранённого вида перенесены в шапку с новыми UID и ссылками на её колонки
+- [ ] Дополнительные индексы и ограничения привязаны к хранимым полям своей таблицы, области уникальности проверены
 - [ ] Кастомные колонки (если есть) — isStandard=false, standardColumnUid=null, dataTypeUid из system/dataTypes.json, memo заполнен
 - [ ] detailTables: [], commands: [], recordsSources: [], recordsSettings: []
 - [ ] listFormUid: null, itemFormUid: null

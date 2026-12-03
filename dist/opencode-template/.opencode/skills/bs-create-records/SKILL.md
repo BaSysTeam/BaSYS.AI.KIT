@@ -1,28 +1,12 @@
 ---
 name: bs-create-records
 description: >-
-  Create a new BaSYS регистр записей (records metaobject) for storing
-  operation-posted movements / state — остатки номенклатуры, расчёты с
-  контрагентами, ставки/тарифы, история состояний, журналы движений.
-  Generates the records/{name}/records.{name}.json settings file with the six
-  standard columns required by the posting engine (id / period / object_kind /
-  meta_object / object_uid / row), the two default indexes on period and
-  object_uid, and any custom dimension / measurement columns the user
-  requested. Use when the user asks to create / build / generate / add a
-  records register, регистр записей, records-метаобъект, новый регистр
-  записей, регистр движений, регистр остатков, регистр расчётов, регистр для
-  проведения операций. Supports adding custom header columns (FK-измерения на
-  справочники / перечисления / другие регистры, числовые ресурсы, строковые
-  атрибуты, булевы признаки), virtual / computed columns and extra DB
-  indexes. NOT to be confused with the register (независимый регистр) kind —
-  records are written automatically by operations through recordsSources /
-  recordsSettings (declared on the operation, not here), registers are edited
-  manually. Does NOT register the new type in system/dataTypes.json (records
-  has isReference = false), does NOT create detail tables, records sources,
-  print forms, attached files or custom forms — all disabled by the kind.
-  Конфигурация "какая операция и какие строки пишет в этот регистр"
-  выполняется на стороне operation в его recordsSettings и не относится к
-  этому навыку.
+  Create a BaSYS регистр записей (records metaobject) for movements and state
+  posted by operations, including регистр движений, регистр остатков and
+  регистр расчётов. Generates records/{name}/records.{name}.json with the six
+  service columns, indexes and unique constraints from the saved kind.
+  Supports custom dimensions, resources and attributes, including computed
+  columns. Operations configure posting into the register through recordsSettings.
 ---
 
 # Create Records (Регистр записей)
@@ -54,7 +38,7 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 | Как заполняется                        | Автоматически операциями при проведении (`recordsSources` / `recordsSettings` в `operation`) | Вручную пользователем через формы списка / элемента |
 | Что хранит                             | Движения по объектам учёта, остатки, расчёты, история состояний | Прайс-листы, графики, ставки, скидки, настройки, права |
 | Стандартные колонки шапки              | **Шесть**: `id`, `period`, `object_kind`, `meta_object`, `object_uid`, `row` | Одна: `id`                                           |
-| Стандартные индексы                    | **Два**: на `period` и на `object_uid` (заданы `hasIndex = true` в kind) | Нет                                                  |
+| Стандартные индексы                    | **Два**: на `period` и на `object_uid` (встроенный вид) | Нет                                                  |
 | Кастомные формы                        | Запрещены (`useForms = false`) — только автоформа    | Поддерживаются, но по умолчанию автоформа            |
 | Этот навык                             | Подходит                                             | **Не** подходит — для `register` нужен отдельный навык `bs-create-register` |
 
@@ -84,7 +68,7 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
     - **Ресурсы** (measures) — числовые поля с количественной / суммовой информацией: `quantity`, `amount`, `price`, `sum_vat`. Обычно `required: false` (могут быть 0).
     - **Атрибуты** (attributes) — дополнительная описательная информация: `comment`, `status`, `is_active`. Не обязательны.
 
-    Собери для каждой: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json`), `required`, `unique`, `stringLength` / `numberDigits`, нужен ли индекс, `memo`.
+    Собери для каждой: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json`), `required`, `stringLength` / `numberDigits`, нужен ли индекс, `memo`.
 4. **`memo`** на метаобъект — опционально, короткое русское описание назначения регистра. По умолчанию `""`.
 
 Не спрашивай о формах (запрещены видом), записях / проведении (настраивается на операции, а не здесь), печатных формах, прикреплённых файлах, табличных частях — всё это отключено видом.
@@ -113,9 +97,9 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 
 ## Skeleton
 
-Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса. Все UID уникальны в пределах файла.
+Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса и ограничения уникальности. Все UID уникальны в пределах файла.
 
-Свойства всех шести стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются **дословно** из `system/kinds/kind.records.json`. Только собственный `uid` колонки генерируется заново; `standardColumnUid` — это исходный `uid` стандартной колонки из вида.
+Свойства всех шести стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются из `system/kinds/kind.records.json` без устаревшего `dataSettings.unique`. Сгенерируй новый `uid` колонки и сохрани исходный `uid` стандартной колонки в `standardColumnUid`.
 
 ```json
 {
@@ -139,7 +123,8 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
     "memo": "",
     "autoClearMethod": 0,
     "columns": [ /* 6 стандартных колонок + кастомные колонки, см. ниже */ ],
-    "indexes": [ /* 2 стандартных индекса (period и object_uid) + опциональные индексы для кастомных колонок */ ]
+    "indexes": [ /* индексы вида и индексы шапки */ ],
+    "uniqueConstraints": [ /* ограничения вида и ограничения шапки */ ]
   },
   "detailTables": [],
   "commands": [],
@@ -159,32 +144,19 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 | `name`        | `standardColumnUid`                    | `dataSettings` (тип, ключевые флаги)                                                                  | Назначение в механизме проведения                       |
 | ------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `id`          | `7f7eb95c-7b70-4e4f-a391-4080d0710589` | Long (`daa57cb0-…`), **`primaryKey: true`**                                                           | Первичный ключ строки регистра.                         |
-| `period`      | `8893e1df-525e-4a3f-b421-988294b4a2a8` | DateTime (`9001eafb-…`), **`required: true`**, `hasIndex: true` в kind ⇒ нужен стандартный индекс    | Дата документа-источника (период проводки).             |
+| `period`      | `8893e1df-525e-4a3f-b421-988294b4a2a8` | DateTime (`9001eafb-…`), **`required: true`**    | Дата документа-источника (период проводки).             |
 | `object_kind` | `dcb06a92-5d6f-46be-af10-88a4f91f47e6` | Тип «Вид объекта» (`689d1aac-66d8-478f-852e-0e3881b427bf`), **`required: true`**                      | Вид метаданных операции-источника (например, `operation`). |
 | `meta_object` | `7c2b8ad7-034d-495b-ba80-e300edc50146` | Тип «Объект метаданных» (`a4d064c6-465f-42a5-bbc0-48f743148c36`), **`required: true`**                | UID конкретного метаобъекта-источника.                  |
-| `object_uid`  | `78c493f2-e58a-4ce6-8665-27af40000562` | Int (`b327f82a-…`), **`required: true`**, `hasIndex: true` в kind ⇒ нужен стандартный индекс         | ID конкретного экземпляра документа-источника.          |
+| `object_uid`  | `78c493f2-e58a-4ce6-8665-27af40000562` | Int (`b327f82a-…`), **`required: true`**         | ID конкретного экземпляра документа-источника.          |
 | `row`         | `398c66ad-10ce-4c75-9a7b-f2ba9398972f` | Int (`b327f82a-…`), **`required: true`**                                                              | Номер строки источника проводки.                        |
 
 Все шесть колонок копируются с `renderSettings`: `controlKindUid: ""`, `showInItem: true`, `showInList: true`, `listColumnWidth: ""` (как в `kind.records.json`).
 
-Все остальные `dataSettings`-поля у стандартных колонок имеют значения по умолчанию: `stringLength: 100`, `numberDigits: 2`, `unique: false`, `defaultValue: null` (см. `kind.records.json`).
+Все остальные `dataSettings`-поля у стандартных колонок имеют значения по умолчанию: `stringLength: 100`, `numberDigits: 2`, `defaultValue: null` (см. `kind.records.json`).
 
-### Standard indexes (always 2)
+### Indexes and Unique Constraints
 
-По одному индексу на каждую стандартную колонку с `hasIndex = true` в kind. Порядок:
-
-```json
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid колонки period>", "direction": 0 } ]
-},
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid колонки object_uid>", "direction": 0 } ]
-}
-```
-
-Это типичный набор индексов для регистра записей. Без них выборки по периоду и по документу-источнику будут медленными.
+Перенеси `indexes` и `uniqueConstraints` из `kind.records.json` в шапку по [правилу индексов и ограничений уникальности](../../rules/bs-table-uniqueness-and-indexes.md). У встроенного вида индексы по `period` и `object_uid`. Дополнительные индексы добавляй по запросам, а ограничения уникальности — по бизнес-ключам. Для ограничения шапки укажи набор полей и `scope: 0`.
 
 ### Custom columns (the main payload)
 
@@ -207,7 +179,6 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
     "numberDigits": 2,
     "primaryKey": false,
     "required": <bool>,
-    "unique": false,
     "defaultValue": null
   },
   "renderSettings": {
@@ -237,11 +208,11 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 - `stringLength` имеет смысл для строк (типичные значения: 20–200), `numberDigits` — для десятичных чисел (количество знаков после запятой, обычно 2 для денег и 3–5 для количеств).
 - Для **измерений-ссылок** (FK на справочник / перечисление / регистр) `dataTypeUid` — это `uid` целевого типа из `system/dataTypes.json`. Имя колонки часто содержит подсказку о цели: `item`, `warehouse`, `partner`, `currency`. Обычно `required: true`. Если по этому измерению часто строится выборка / отчёт — добавь индекс (см. ниже).
 - Для **ресурсов** (числовые меры) `dataTypeUid` — обычно «Десятичное число» (`a05516ac-…`). `required: false` (ресурс может быть `0`/`null`). `numberDigits` — `2` для денег, `3`–`5` для количеств.
-- Поле `unique` у кастомных колонок регистра записей — почти всегда `false` (одну и ту же номенклатуру в одном складе можно проводить много раз разными документами).
+- Регистр записей обычно допускает несколько проводок с одинаковыми измерениями. Добавляй ограничение в шапку только для подтверждённого бизнес-ключа, который учитывает допустимые повторные проводки.
 
 ### Extra indexes (Optional, On-Demand)
 
-Два стандартных индекса (`period`, `object_uid`) добавляются всегда. Помимо них, добавляй индекс **только** для тех кастомных колонок, по которым реально ведётся поиск / фильтрация в отчётах:
+Добавляй индексы сверх определений вида для полей, по которым отчёты ищут и фильтруют данные.
 
 - ссылочные измерения, по которым часто строятся отчёты («остатки по номенклатуре», «расчёты по контрагенту»);
 - комбинации измерений для составных индексов (например, `(item, warehouse)` в регистре остатков для быстрого получения остатка по номенклатуре на складе).
@@ -287,10 +258,10 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 3. Замени **каждый** `uid` свежим UUID v4 — все UID в примерах иллюстративные.
 4. Замени `title` / `name` / `memo` на значения, полученные от пользователя.
 5. Замени `$schema` на `"../../system/schemas/metaObjectStorableSettings.schema.json"` (в файлах примеров используется более глубокий относительный путь, потому что они лежат под `.opencode/skills/bs-create-records/examples/`).
-6. У шести стандартных колонок ничего не меняй, кроме их собственного `uid` (на свежий UUID v4) и `columnUid`-ссылок в двух стандартных индексах (должны указывать на новые UID колонок `period` и `object_uid` соответственно).
+6. Перенеси стандартные колонки, индексы и ограничения из сохранённого вида. Обнови UID определений и ссылки на колонки шапки.
 7. Для кастомных колонок: подбери `dataTypeUid` из `system/dataTypes.json` по `title` / `typeName`; никогда не оставляй иллюстративные UID из шаблона.
 8. Для FK-измерений: в `system/dataTypes.json` найди запись целевого справочника / перечисления / регистра по `kind` + `name`, возьми её `uid` и подставь в `dataTypeUid` колонки.
-9. Для дополнительных индексов: проверь, что `columnUid` указывает на свежие UID соответствующих колонок в твоём файле.
+9. Проверь, что `columnUid` и `columnUids` ссылаются на хранимые колонки шапки.
 
 ---
 
@@ -308,7 +279,8 @@ Kind UID — `3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3`. Поскольку `isRefer
 - [ ] metaObjectKindUid = 3eabc5d2-9cf5-4a74-95c8-ff2c2015ded3
 - [ ] 6 стандартных колонок добавлены в порядке: id, period, object_kind, meta_object, object_uid, row
 - [ ] Каждая стандартная колонка: свежий uid + standardColumnUid из kind + isStandard=true + копия dataSettings/renderSettings из kind.records.json
-- [ ] 2 стандартных индекса добавлены: на period и на object_uid (с columnUid, указывающими на свежие UID этих колонок)
+- [ ] Индексы и ограничения из сохранённого вида перенесены в шапку с новыми UID и ссылками на её колонки
+- [ ] Дополнительные индексы и ограничения привязаны к хранимым полям своей таблицы, области уникальности проверены
 - [ ] Кастомные колонки: isStandard=false, standardColumnUid=null, dataTypeUid взят из system/dataTypes.json, memo заполнен, kind=0 (если только не «виртуальная»)
 - [ ] FK-измерения (если есть): dataTypeUid — это uid целевого типа из system/dataTypes.json (catalog/enum/register), required=true для существенных измерений
 - [ ] Ресурсы (если есть): dataTypeUid — десятичное число (a05516ac-…), numberDigits подобран по типу величины (2 для денег, 3–5 для количеств), обычно required=false

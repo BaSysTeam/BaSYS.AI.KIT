@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "instructions": [".opencode/rules/bs-table-uniqueness-and-indexes.md"],
   "mcp": {
     "basys-mcp": {
       "type": "local",

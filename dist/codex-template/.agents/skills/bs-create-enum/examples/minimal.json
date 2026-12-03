@@ -35,7 +35,6 @@
           "numberDigits": 2,
           "primaryKey": true,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -62,7 +61,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -89,7 +87,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": true,
           "defaultValue": null
         },
         "renderSettings": {
@@ -116,7 +113,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -140,6 +136,15 @@
         "columns": [
           { "columnUid": "c99477da-37ae-56ff-0c30-3f4fdfffc1e8", "direction": 0 }
         ]
+      }
+    ],
+    "uniqueConstraints": [
+      {
+        "uid": "c6b7fd0b-ca76-461f-8081-7695a7876a06",
+        "columnUids": [
+          "c99477da-37ae-56ff-0c30-3f4fdfffc1e8"
+        ],
+        "scope": 0
       }
     ]
   },

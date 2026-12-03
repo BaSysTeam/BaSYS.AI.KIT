@@ -35,7 +35,6 @@
           "numberDigits": 2,
           "primaryKey": true,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -62,7 +61,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -89,7 +87,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -116,7 +113,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -143,7 +139,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -170,7 +165,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -197,7 +191,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -224,7 +217,6 @@
           "numberDigits": 3,
           "primaryKey": false,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -251,7 +243,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -276,7 +267,8 @@
           { "columnUid": "55555555-5555-4555-8555-555555555555", "direction": 0 }
         ]
       }
-    ]
+    ],
+    "uniqueConstraints": []
   },
   "detailTables": [],
   "commands": [],

@@ -94,6 +94,10 @@ Rules for **new** columns:
 - The `formula` field is **independent** of `kind`. A stored column (`kind = 0`) may also have a `formula`: in that case the value is computed by the formula and then saved to the database. Presence of a `formula` is **not** a reason to set `kind = 1`.
 - Set `kind = 1` only when the user clearly states the column must not be stored (e.g. "виртуальная колонка", "не сохраняется в БД", "только для отображения").
 
+# Table Uniqueness and Indexes
+
+When creating or editing a storable metaobject, follow the [table uniqueness and indexes rule](mdc:bs-table-uniqueness-and-indexes.mdc) for its header, detail tables, and standard column templates. Use `indexes` for query performance and `uniqueConstraints` for uniqueness.
+
 # Adding a New Metaobject
 
 When the user asks to add a new object:

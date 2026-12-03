@@ -40,6 +40,8 @@ Detailed BaSYS rules live in `.agents/references/basys/`. Read the relevant file
 before editing that area:
 
 - `general-conventions.md` for cross-cutting metadata rules.
+- `table-uniqueness-and-indexes.md` for indexes, unique constraints, and storable
+  kind defaults for headers and detail tables.
 - `commands.md` for form commands and `*.command.*.bjs`.
 - `constructor-forms.md` for `*.form.*.json`.
 - `programmable-forms.md` for `*.form.*.vue`.

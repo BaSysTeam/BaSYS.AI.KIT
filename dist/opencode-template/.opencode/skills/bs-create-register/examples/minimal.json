@@ -35,7 +35,6 @@
           "numberDigits": 2,
           "primaryKey": true,
           "required": false,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -62,7 +61,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -89,7 +87,6 @@
           "numberDigits": 2,
           "primaryKey": false,
           "required": true,
-          "unique": false,
           "defaultValue": null
         },
         "renderSettings": {
@@ -101,7 +98,8 @@
         "dependencies": []
       }
     ],
-    "indexes": []
+    "indexes": [],
+    "uniqueConstraints": []
   },
   "detailTables": [],
   "commands": [],

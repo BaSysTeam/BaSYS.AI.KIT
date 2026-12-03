@@ -1,31 +1,13 @@
-﻿---
+---
 name: bs-create-operation
 description: >-
-  Create a new BaSYS операция (operation metaobject; пользователь может
-  называть «документ») for posting business events into the system —
-  оприходование, отгрузка, заказ, начисление, акт, расчёт и т.п. Generates the
-  operation/{name}/operation.{name}.json settings file with the five standard
-  columns (number / is_deleted / date / is_files / create_records), the three
-  default indexes on is_deleted / date / is_files, optional custom header
-  columns, optional detail tables (табличные части) with the three service
-  columns id / object_uid / row_number, and — when the operation проводится
-  по регистрам — recordsSettings posting rules (in the typical case
-  sourceUid указывает прямо на header или на одну из detailTables; источник
-  записей recordsSources + отдельный .bjs-файл подключается только в особых
-  случаях, когда нужна группировка / разворачивание / синтетические колонки).
-  Registers the new type in system/dataTypes.json so it can be referenced
-  from other settings in the same editing session. Use when the user asks to
-  create / build / generate / add an operation, операцию, документ,
-  документ-метаобъект, operation-метаобъект, оприходование, отгрузку, расчёт,
-  акт, заказ, начисление и т.п. Supports adding optional custom header
-  columns (strings, numbers, booleans, dates, references to catalogs / enums
-  / other operations), detail tables, and the full records-creation block
-  (recordsSettings, плюс recordsSources с .bjs только когда необходимо).
-  Custom list /
-  edit forms are wired through listFormUid / itemFormUid by the separate
-  bs-create-list-form / bs-create-edit-form skills, only when the user explicitly
-  asks. Print forms (печатные формы), commands (команды на формах), workflows
-  и т.п. — отдельные навыки / правила.
+  Create a BaSYS операция (документ, operation metaobject) for business events
+  such as оприходование, отгрузка, заказ, начисление, акт or расчёт. Generates
+  operation/{name}/operation.{name}.json using the standard columns, indexes
+  and unique constraints from the saved kind. Supports custom header columns,
+  detail tables (табличные части), and register posting through recordsSettings
+  with recordsSources and companion .bjs when the operation needs a custom
+  posting source. Registers the new reference type in system/dataTypes.json.
 ---
 
 # Create Operation (Операция / Документ)
@@ -56,7 +38,7 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
 
 1. **`name`** (технический идентификатор) — обязательно. Английский `snake_case`, ≤ 30 символов, осмысленный (`goods_receipt`, `goods_writeoff`, `salary_calc`, `delivery`, `production_act`). Не угадывай. Если в репозитории уже есть папки в `operation/` с кириллическими именами — считай их legacy и не трогай; **новые** операции пишутся по правилу из `general-conventions`.
 2. **`title`** (человекочитаемое имя) — обязательно. Единственное число, обычно русский (`Оприходование товаров`, `Отгрузка`, `Расчёт ЗП`, `Акт СМР`). Используй то название, которое пользователь произносит в чате; если пользователь говорит «документ», в `title` всё равно пиши конкретное действие (`Оприходование`, а не «Документ оприходования»).
-3. **Дополнительные колонки шапки** — опционально, но почти всегда есть. Спроси один раз: «Какие поля нужны в шапке кроме стандартных (number / is_deleted / date / is_files / create_records)?». Типичные кандидаты для операций — `warehouse` (склад), `responsible_person` (ответственный), `partner` (контрагент), `currency`, `project`, `status`, `comment`. Для каждой колонки собери: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на другой справочник / перечисление / другую операцию), `required`, `unique`, `stringLength` / `numberDigits`, `memo`.
+3. **Дополнительные колонки шапки** — опционально, но почти всегда есть. Спроси один раз: «Какие поля нужны в шапке кроме стандартных (number / is_deleted / date / is_files / create_records)?». Типичные кандидаты для операций — `warehouse` (склад), `responsible_person` (ответственный), `partner` (контрагент), `currency`, `project`, `status`, `comment`. Для каждой колонки собери: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на другой справочник / перечисление / другую операцию), `required`, `stringLength` / `numberDigits`, `memo`.
 4. **Табличные части (`detailTables`)** — опционально, **по умолчанию `[]`**. Спрашивай явно: «Нужны ли табличные части (например, «Товары», «Услуги», «Сотрудники») и какие колонки в каждой?». Если есть — для каждой ТЧ собери: `name` (English snake_case), `title` (русский), `memo`, список пользовательских колонок с теми же атрибутами, что и колонки шапки. См. секцию «Detail Tables».
 5. **Проведение по регистрам (`recordsSettings`)** — опционально, **по умолчанию `recordsSettings: []`**. Спрашивай явно: «Нужно ли настроить проведение по регистрам, и если да — в какие регистры записывать какие данные?». Если да — для каждого правила собери: целевой регистр (`destinationMetaObjectUid` — `uid` объекта из `records/<name>/records.<name>.json`), источник (по умолчанию — `header` или одна из `detailTables`), направление (`Plus` / `Minus`) и формулы заполнения колонок регистра. См. секцию «Records Settings».
 6. **Источник записей (`recordsSources`)** — **особый случай, не путать с обычным проведением**. Это отдельный JS-скрипт в `.bjs`-файле, который порождает свой `DataTable` для записей. **Не предлагай пользователю создать его по умолчанию.** Источник записей нужен, **только если** прямого проведения из шапки и/или строк ТЧ недостаточно: ТЧ нужно сгруппировать по ключу с суммированием (одна номенклатура встречается в нескольких строках), развернуть / объединить несколько ТЧ, добавить синтетические колонки, инвертировать значения по сложному правилу и т.п. В типовом документе («одна строка ТЧ → одна запись регистра», «одна шапка → одна запись регистра») `recordsSources` остаётся пустым — `sourceUid` в `recordsSettings.rows` ссылается прямо на `header.uid` или на `detailTables[i].uid`. См. секцию «Records Sources» только когда пользователь явно подтвердил, что обычным проведением задачу не решить.
@@ -91,9 +73,9 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
 
 ## Skeleton
 
-Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса, каждой ТЧ, каждой колонки ТЧ, каждой записи `recordsSources` и каждой строки `recordsSettings.rows`. Все UID уникальны в пределах файла.
+Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса, каждого ограничения уникальности, каждой ТЧ, каждой колонки ТЧ, каждой записи `recordsSources` и каждой строки `recordsSettings.rows`. Все UID уникальны в пределах файла.
 
-Свойства стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются **дословно** из `system/kinds/kind.operation.json`. Только собственный `uid` колонки генерируется заново; `standardColumnUid` — это исходный `uid` стандартной колонки из вида.
+Свойства стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются из `system/kinds/kind.operation.json` без устаревшего `dataSettings.unique`. Сгенерируй новый `uid` колонки и сохрани исходный `uid` стандартной колонки в `standardColumnUid`.
 
 ```json
 {
@@ -117,7 +99,8 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
     "memo": "",
     "autoClearMethod": 0,
     "columns": [ /* 5 стандартных колонок + опциональные кастомные, см. ниже */ ],
-    "indexes": [ /* 3 стандартных индекса + опциональные индексы кастомных колонок */ ]
+    "indexes": [ /* индексы вида и индексы шапки */ ],
+    "uniqueConstraints": [ /* ограничения вида и ограничения шапки */ ]
   },
   "detailTables": [],
   "commands": [],
@@ -140,28 +123,13 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
 | `is_files`        | `9cac33f4-6758-4aab-be4a-b00790bdf452` | Bool (`4bff64cf-…`), `stringLength: 100`, `numberDigits: 2`                                                   | `showInItem: false`, `showInList: true`                |
 | `create_records`  | `fee422db-18dc-442a-a8dd-01df76c20a98` | Bool (`4bff64cf-…`), `stringLength: 100`, `numberDigits: 2`, **`defaultValue: "true"`**                       | `showInItem: true`, `showInList: true`                 |
 
-Остальные поля `dataSettings` по умолчанию: `primaryKey: false`, `required: false`, `unique: false`, `defaultValue: null`. Остальные поля `renderSettings` по умолчанию: `controlKindUid: ""`, `listColumnWidth: ""`.
+Остальные поля `dataSettings` по умолчанию: `primaryKey: false`, `required: false`, `defaultValue: null`. Остальные поля `renderSettings` по умолчанию: `controlKindUid: ""`, `listColumnWidth: ""`.
 
 Поле `create_records` — это флаг «провести при сохранении». Когда `false`, ранее созданные записи удаляются и новых не создаётся (аналог «отмены проведения»). Колонка обязательна — без неё проведение по регистрам не сработает.
 
-### Standard indexes (always 3)
+### Indexes and Unique Constraints
 
-По одному индексу на каждую стандартную колонку с `hasIndex: true` в `kind.operation.json` — это `is_deleted`, `date` и `is_files`, в этом порядке:
-
-```json
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of is_deleted column>", "direction": 0 } ]
-},
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of date column>",       "direction": 0 } ]
-},
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of is_files column>",   "direction": 0 } ]
-}
-```
+Перенеси `indexes` и `uniqueConstraints` из `kind.operation.json` в шапку по [правилу индексов и ограничений уникальности](../../references/basys/table-uniqueness-and-indexes.md). У встроенного вида индексы по `is_deleted`, `date` и `is_files`. Дополнительные индексы добавляй по запросам, а ограничения уникальности — по бизнес-ключам. Для ограничения шапки укажи поля, сочетание которых должно быть уникальным, и `scope: 0`.
 
 ### Optional Custom columns (header)
 
@@ -184,7 +152,6 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
     "numberDigits": 2,
     "primaryKey": false,
     "required": <bool>,
-    "unique": <bool>,
     "defaultValue": null
   },
   "renderSettings": {
@@ -212,7 +179,7 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
 - `kind = 0` (Stored) по умолчанию. `kind = 1` — только если пользователь явно сказал «виртуальная колонка» / «не сохраняется в БД». Наличие `formula` **не** делает колонку виртуальной — формула может сохранять вычисленное значение в БД при `kind = 0`.
 - `stringLength` имеет смысл для строк (типичные значения: 20–100), `numberDigits` — для десятичных чисел (количество знаков после запятой; для сумм денег — `2`, для количества штук / кг — `3` или `4`).
 - Для **ссылочных** колонок (FK на справочник / перечисление / другую операцию) `dataTypeUid` — это `uid` целевого типа из `system/dataTypes.json`. Имя колонки часто содержит подсказку о цели: `warehouse`, `partner`, `currency`, `responsible_person`, `project`.
-- Если колонка часто используется для поиска / фильтрации — добавь индекс в массив `indexes` (та же форма, что у стандартных).
+- Если колонка часто используется для поиска / фильтрации — добавь индекс в массив `indexes` этой таблицы с хранимыми полями в порядке поиска.
 - Если у колонки есть вычисляемые зависимости (например, при изменении `date` пересчитывается `period_start`), их можно описать через `dependencies` (см. реальные операции `проверка_зп.json`, `goods_receipt.json` для синтаксиса).
 
 ### Detail Tables (Optional, Common)
@@ -229,7 +196,8 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
   "memo": "<короткое описание назначения ТЧ>",
   "autoClearMethod": 0,
   "columns": [ /* 3 служебные + пользовательские колонки */ ],
-  "indexes": [ /* индекс на object_uid + опциональные индексы пользовательских колонок */ ]
+  "indexes": [ /* индекс на object_uid + опциональные индексы пользовательских колонок */ ],
+  "uniqueConstraints": [ /* ограничения этой ТЧ */ ]
 }
 ```
 
@@ -241,7 +209,7 @@ Kind UID — `14a60875-e241-4e99-b32d-d45b2726d18b`, `dbType` для запис�
 | `object_uid`  | `object UID` | Int — `b327f82a-ea96-416f-9836-785db28eccac`  | `stringLength: 100`, `numberDigits: 2`, **`required: true`**   |
 | `row_number`  | `Row number` | Int — `b327f82a-ea96-416f-9836-785db28eccac`  | `stringLength: 100`, `numberDigits: 2`, **`required: true`**   |
 
-> ВНИМАНИЕ: в ТЧ **операций** служебная FK-колонка к шапке называется `object_uid` (int). Это отличается от ТЧ справочников, где аналогичная колонка может называться `parent_id`. Не путай.
+Для ограничения ТЧ используй её `uniqueConstraints`. Например, если сочетание `item` и `batch` должно быть уникальным в одном документе, укажи UID этих двух полей и `scope: 1`. Для уникальности среди строк всех документов задай `scope: 0`. Платформа сама включает `object_uid` в ключ владельца.
 
 **Стандартный индекс ТЧ** — один индекс на `object_uid`:
 
@@ -396,7 +364,7 @@ return source;
 - [ ] name (English snake_case, ≤ 30 chars) и title (единственное число) подтверждены
 - [ ] Папка operation/{name}/ ещё не существует
 - [ ] В system/dataTypes.json нет записи kind="operation" + name=<name>
-- [ ] Принято решение по дополнительным колонкам шапки (имя/тип/required/unique/memo)
+- [ ] Принято решение по дополнительным колонкам шапки (имя/тип/required/memo)
 - [ ] Принято решение по табличным частям (по умолчанию — нет; добавляем только если попросили)
 - [ ] Принято решение по проведению по регистрам (по умолчанию — нет; иначе подтверждены целевые регистры и их колонки)
 - [ ] Если проведение есть — выбран источник для каждой строки recordsSettings.rows: по умолчанию header.uid или detailTables[i].uid этой же операции. recordsSources (отдельный .bjs) подключается только если пользователь подтвердил необходимость группировки / разворачивания / синтетических колонок
@@ -404,7 +372,8 @@ return source;
 - [ ] Сгенерирован uid header (UUID v4)
 - [ ] 5 стандартных колонок добавлены в порядке: number, is_deleted, date, is_files, create_records
 - [ ] Каждая стандартная колонка: свежий uid + standardColumnUid из kind + isStandard=true + dataSettings/renderSettings скопированы из kind.operation.json
-- [ ] 3 стандартных индекса добавлены: на is_deleted, на date, на is_files
+- [ ] Индексы и ограничения из сохранённого вида перенесены в шапку с новыми UID и ссылками на её колонки
+- [ ] Дополнительные индексы и ограничения привязаны к хранимым полям своей таблицы, области уникальности проверены
 - [ ] Кастомные колонки шапки (если есть): isStandard=false, standardColumnUid=null, dataTypeUid взят из system/dataTypes.json, memo заполнен, kind=0 (если только не «виртуальная»)
 - [ ] Ссылочные колонки (если есть): dataTypeUid — это uid целевого типа из system/dataTypes.json (catalog/enum/operation)
 - [ ] detailTables: [] (или добавлены ТЧ с тремя служебными колонками id/object_uid/row_number и индексом на object_uid)

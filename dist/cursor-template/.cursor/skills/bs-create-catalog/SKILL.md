@@ -3,8 +3,8 @@ name: bs-create-catalog
 description: >-
   Create a new BaSYS справочник (catalog metaobject) for storing reference
   data — generates the catalog/{name}/catalog.{name}.json settings file with
-  the five standard columns (id / uid / is_deleted / title / is_files), the
-  default indexes on is_deleted and is_files, and registers the new type in
+  the standard columns, indexes and unique constraints from the saved kind,
+  and registers the new type in
   system/dataTypes.json so it can be referenced from other settings in the
   same editing session. Use when the user asks to create / build / generate /
   add a catalog, справочник, catalog-метаобъект, новый справочник, или
@@ -44,7 +44,7 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 
 1. **`name`** (технический идентификатор) — обязательно. Английский `snake_case`, ≤ 30 символов, осмысленный (`product`, `partner`, `budget_item`, `warehouse`). Не угадывай. Если в репозитории уже есть папки в `catalog/` с кириллическими именами — считай их legacy и не трогай; **новые** справочники пишутся по правилу из `bs-general-conventions`.
 2. **`title`** (человекочитаемое имя) — обязательно. Единственное число, обычно русский (`Товар`, `Контрагент`, `Статья бюджета`). НЕ `Товары` — для `title` тоже единственное число.
-3. **Дополнительные колонки шапки** — опционально. Спроси один раз: «Какие поля нужны кроме стандартных (id / uid / is_deleted / title / is_files)?». Для каждой собери: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на другой справочник / перечисление), `required`, `unique`, `stringLength` / `numberDigits`, `memo`.
+3. **Дополнительные колонки шапки** — опционально. Спроси один раз: «Какие поля нужны кроме стандартных из вида?». Для каждой собери: `name` (English snake_case), `title`, тип данных (по `system/dataTypes.json` — `Строка`, `Целое число`, `Десятичное число`, `Булево`, `Дата&Время`, или ссылка на другой справочник / перечисление), `required`, `stringLength` / `numberDigits`, `memo`.
 4. **Табличные части** — опционально, **по умолчанию `[]`**. Спрашивай **только если** пользователь явно сказал, что нужны (например: «справочник с табличной частью», «состав/расшифровка», «контактные лица»). См. секцию «Detail Tables (Optional)».
 5. **`memo`** на метаобъект — опционально, короткое русское описание назначения справочника. По умолчанию `""`.
 
@@ -75,9 +75,9 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 
 ## Skeleton
 
-Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса, каждой ТЧ, каждой колонки ТЧ. Все UID уникальны в пределах файла.
+Сгенерируй свежий UUID v4 (lowercase, hyphenated) для **каждого** `uid`: метаобъекта, `header`, каждой колонки, каждого индекса, каждого ограничения уникальности, каждой ТЧ, каждой колонки ТЧ. Все UID уникальны в пределах файла.
 
-Свойства стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются **дословно** из `system/kinds/kind.catalog.json`. Только собственный `uid` колонки генерируется заново; `standardColumnUid` — это исходный `uid` стандартной колонки из вида.
+Свойства стандартных колонок (`name`, `title`, `dataSettings`, `renderSettings`) копируются из `system/kinds/kind.catalog.json` без устаревшего `dataSettings.unique`. Сгенерируй новый `uid` колонки и сохрани исходный `uid` стандартной колонки в `standardColumnUid`.
 
 ```json
 {
@@ -100,8 +100,9 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
     "name": "header",
     "memo": "",
     "autoClearMethod": 0,
-    "columns": [ /* 5 стандартных колонок + опциональные кастомные, см. ниже */ ],
-    "indexes": [ /* 2 стандартных индекса + опциональные индексы кастомных колонок */ ]
+    "columns": [ /* стандартные колонки сохранённого вида + пользовательские */ ],
+    "indexes": [ /* индексы вида и индексы шапки */ ],
+    "uniqueConstraints": [ /* ограничения вида и ограничения шапки */ ]
   },
   "detailTables": [],
   "commands": [],
@@ -112,34 +113,25 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 
 `orderByExpression` / `displayExpression` оставь пустыми строками — вид (`kind.catalog.json`) уже задаёт `title` как дефолт. Переопределяй только если пользователь явно попросил другое поле.
 
-### Standard columns (always 5, in this order)
+### Standard Columns
 
 У каждой колонки набор top-level полей: `uid` (свежий), `kind: 0`, `standardColumnUid` (из вида), `title`, `name`, `formula: ""`, `itemsSource: ""`, `autoClearMethod: 0`, `isStandard: true`, `dataSettings`, `renderSettings`, `dependencies: []`.
+
+В таблице показаны поля примера. Добавляй стандартную колонку `uid` только если она есть в сохранённом виде.
 
 | `name`       | `standardColumnUid`                    | `dataSettings`                                                                                       | `renderSettings`                                       |
 | ------------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `id`         | `4a7c739c-6012-4e45-bfc0-b78a06db8aec` | Int (`b327f82a-…`), `stringLength: 100`, `numberDigits: 2`, **`primaryKey: true`**                  | `showInItem: true`, `showInList: true`                 |
-| `uid`        | `b20fcd24-ba0f-b5b8-7e4d-39628145533e` | Guid (`6fa9c45b-…`), `stringLength: 100`, `numberDigits: 2`, **`required: true`**, **`unique: true`**, **`defaultValue: "new"`** | `showInItem: false`, `showInList: true` |
+| `uid`        | `b20fcd24-ba0f-b5b8-7e4d-39628145533e` | Guid (`6fa9c45b-…`), `stringLength: 100`, `numberDigits: 2`, **`required: true`**, **`defaultValue: "new"`** | `showInItem: false`, `showInList: true` |
 | `is_deleted` | `dc3def1b-bffd-4dc8-b0d5-5d34a57fdcb2` | Bool (`4bff64cf-…`), `stringLength: 100`, `numberDigits: 2`                                          | `showInItem: false`, `showInList: false`               |
 | `title`      | `e163c0c4-de77-4e58-a468-f3527b573e4a` | String (`0234c067-…`), `stringLength: 100`, `numberDigits: 2`, **`required: true`**                  | `showInItem: true`, `showInList: true`                 |
 | `is_files`   | `349f72d7-ac0f-40cd-b02d-a5b5f7dcd467` | Bool (`4bff64cf-…`), `stringLength: 100`, `numberDigits: 2`                                          | `showInItem: false`, `showInList: true`                |
 
-Остальные поля `dataSettings` по умолчанию: `primaryKey: false`, `required: false`, `unique: false`, `defaultValue: null`. Остальные поля `renderSettings` по умолчанию: `controlKindUid: ""`, `listColumnWidth: ""`.
+Остальные поля `dataSettings` по умолчанию: `primaryKey: false`, `required: false`, `defaultValue: null`. Остальные поля `renderSettings` по умолчанию: `controlKindUid: ""`, `listColumnWidth: ""`.
 
-### Standard indexes (always 2)
+### Indexes and Unique Constraints
 
-По одному индексу на каждую стандартную колонку с `hasIndex: true` в `kind.catalog.json` — это `is_deleted` и `is_files`, в этом порядке:
-
-```json
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of is_deleted column>", "direction": 0 } ]
-},
-{
-  "uid": "<new-uuid-v4>",
-  "columns": [ { "columnUid": "<uid of is_files column>",   "direction": 0 } ]
-}
-```
+Перенеси `indexes` и `uniqueConstraints` из `kind.catalog.json` в шапку по [правилу индексов и ограничений уникальности](../../rules/bs-table-uniqueness-and-indexes.mdc). У встроенного вида индексы по `is_deleted` и `is_files`. Дополнительные индексы добавляй по запросам, а ограничения уникальности — по бизнес-ключам. Для ограничения шапки укажи поля, сочетание которых должно быть уникальным, и `scope: 0`.
 
 ### Optional Custom columns
 
@@ -162,7 +154,6 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
     "numberDigits": 2,
     "primaryKey": false,
     "required": <bool>,
-    "unique": <bool>,
     "defaultValue": null
   },
   "renderSettings": {
@@ -190,7 +181,7 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 - `kind = 0` (Stored) по умолчанию. `kind = 1` — только если пользователь явно сказал «виртуальная колонка» / «не сохраняется в БД».
 - `stringLength` имеет смысл для строк (типичные значения: 20–100), `numberDigits` — для десятичных чисел (количество знаков после запятой).
 - Для **ссылочных** колонок (FK на другой справочник / перечисление) `dataTypeUid` — это `uid` целевого типа из `system/dataTypes.json`. Имя колонки часто содержит подсказку о цели: `partner`, `currency`, `measure_unit` и т.п.
-- Если колонка часто используется для поиска / фильтрации — добавь индекс в массив `indexes` (та же форма, что у стандартных).
+- Если колонка часто используется для поиска / фильтрации — добавь индекс в массив `indexes` этой таблицы с хранимыми полями в порядке поиска.
 
 ### Detail Tables (Optional, Rare)
 
@@ -206,17 +197,18 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
   "memo": "<короткое описание назначения ТЧ>",
   "autoClearMethod": 0,
   "columns": [ /* служебные + пользовательские колонки */ ],
-  "indexes": []
+  "indexes": [],
+  "uniqueConstraints": []
 }
 ```
 
 Для каждой ТЧ обязательно включи три служебные колонки в начале `columns` (см. реальные ТЧ у объектов `register/` / `operation/` в текущем репозитории — у них тот же формат):
 
 - `id` — `kind: 0`, `isStandard: true`, `standardColumnUid: null`, тип int, `primaryKey: true`.
-- `parent_id` — `kind: 0`, `isStandard: true`, `standardColumnUid: null`, тип int (ссылка на `id` шапки), `required: true`.
+- `object_uid` — `kind: 0`, `isStandard: true`, `standardColumnUid: null`, тип должен соответствовать первичному ключу шапки, `required: true`.
 - `row_number` — `kind: 0`, `isStandard: true`, `standardColumnUid: null`, тип int (порядковый номер строки), `required: true`.
 
-Пользовательские колонки ТЧ — по тем же правилам, что и колонки шапки. Если в шапке справочника нужна ТЧ редко — лучше открыто спроси пользователя ещё раз, прежде чем её добавлять.
+Пользовательские колонки ТЧ создавай по правилам колонок шапки. Для индексов ТЧ используй её `indexes`. Для ограничения ТЧ добавь запись в её `uniqueConstraints` и выбери область по бизнес-правилу. По умолчанию используй `scope: 1` и укажи только пользовательские поля ключа. Для уникальности по всей ТЧ задай `scope: 0`. Если в шапке справочника нужна ТЧ редко — лучше открыто спроси пользователя ещё раз, прежде чем её добавлять.
 
 ---
 
@@ -247,7 +239,7 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 
 Два готовых к копированию шаблона лежат рядом с навыком. Читай их только в момент сборки файла — они не подгружаются вместе с `SKILL.md`.
 
-- [examples/minimal.json](examples/minimal.json) — минимальный справочник: пять стандартных колонок + два стандартных индекса, без кастомных полей. **Начинай с него** для типичного случая.
+- [examples/minimal.json](examples/minimal.json) — минимальный справочник: четыре стандартных поля встроенного вида, поле `uid` из настроенного вида с ограничением уникальности и два индекса. Сверь стандартные колонки, индексы и ограничения с видом целевого проекта.
 - [examples/with_extras.json](examples/with_extras.json) — тот же скелет плюс пять кастомных колонок: `name` (строка), `code` (целое, с собственным индексом), `price` (десятичное), `is_main` (булево) и `currency` (ссылка на другой справочник, `dataTypeUid` — иллюстративный, его надо заменить на `uid` реального справочника / перечисления из `system/dataTypes.json`). Используй как шаблон, когда пользователь явно попросил доп. поля.
 
 Как использовать:
@@ -270,16 +262,17 @@ Kind UID — `032d8377-500f-4631-b435-1f7f69046674`, `dbType` для запис�
 - [ ] name (English snake_case, ≤ 30 chars) и title (единственное число) подтверждены
 - [ ] Папка catalog/{name}/ ещё не существует
 - [ ] В system/dataTypes.json нет записи kind="catalog" + name=<name>
-- [ ] Принято решение по дополнительным колонкам шапки (имя/тип/required/unique/memo)
+- [ ] Принято решение по дополнительным колонкам шапки (имя/тип/required/memo)
 - [ ] Принято решение по табличным частям (по умолчанию — нет; добавляем только если попросили)
 - [ ] Сгенерирован uid метаобъекта (UUID v4)
 - [ ] Сгенерирован uid header (UUID v4)
-- [ ] 5 стандартных колонок добавлены в порядке: id, uid, is_deleted, title, is_files
+- [ ] Стандартные колонки перенесены из сохранённого вида
 - [ ] Каждая стандартная колонка: свежий uid + standardColumnUid из kind + isStandard=true + dataSettings/renderSettings скопированы из kind.catalog.json
-- [ ] 2 стандартных индекса добавлены: на is_deleted и на is_files
+- [ ] Индексы и ограничения из сохранённого вида перенесены в шапку с новыми UID и ссылками на её колонки
+- [ ] Дополнительные индексы и ограничения привязаны к хранимым полям своей таблицы, области уникальности проверены
 - [ ] Кастомные колонки (если есть): isStandard=false, standardColumnUid=null, dataTypeUid взят из system/dataTypes.json, memo заполнен, kind=0 (если только не «виртуальная»)
 - [ ] Ссылочные колонки (если есть): dataTypeUid — это uid целевого типа из system/dataTypes.json (другой catalog/enum)
-- [ ] detailTables: [] (или добавлены ТЧ со служебными колонками id/parent_id/row_number, если пользователь явно попросил)
+- [ ] detailTables: [] (или добавлены ТЧ со служебными колонками id/object_uid/row_number, если пользователь явно попросил)
 - [ ] commands: [], recordsSources: [], recordsSettings: []
 - [ ] listFormUid: null, itemFormUid: null (формы — отдельные навыки)
 - [ ] orderByExpression: "", displayExpression: "" (умолчания вида используют title)
