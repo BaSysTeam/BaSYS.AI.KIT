@@ -19,7 +19,7 @@ codex-template/
       basys-mcp-proxy.js
       basys-credentials.example.json
     rules/
-      default.rules
+      bs-default.rules
 ```
 
 ## Install Into a Project

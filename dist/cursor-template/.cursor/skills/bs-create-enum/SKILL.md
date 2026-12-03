@@ -36,7 +36,7 @@ Kind UID is `5449a8ad-9359-41b2-8ff2-3f415eb4da76` and `dbType` for the `dataTyp
 
 Before generating anything:
 
-1. **`name`** (technical identifier) — required. English `snake_case`, ≤ 30 chars (e.g. `severity`, `task_status`, `day_kind`). Do **not** guess; ask explicitly if not provided. If the repository already contains enum folders with Cyrillic names, treat them as legacy and leave them as-is — **new** enums must follow the English `snake_case` rule from `general-conventions`.
+1. **`name`** (technical identifier) — required. English `snake_case`, ≤ 30 chars (e.g. `severity`, `task_status`, `day_kind`). Do **not** guess; ask explicitly if not provided. If the repository already contains enum folders with Cyrillic names, treat them as legacy and leave them as-is — **new** enums must follow the English `snake_case` rule from `bs-general-conventions`.
 2. **`title`** (human-readable) — required. Any language, typically Russian (e.g. `Тип дня`, `Статус задачи`).
 3. **Extra header columns** — optional. Enums often have **none** beyond the four standard columns. Ask once: «Нужны ли дополнительные поля помимо стандартных (name / is_deleted / code / title)?». If yes, collect for each: `name` (English snake_case), `title`, data type (look up in `system/dataTypes.json`), `required`, `unique`, `stringLength` / `numberDigits` (when relevant).
 4. **`memo`** (description) — optional, default empty string. Set on the metaobject and on each new custom column.

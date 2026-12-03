@@ -7,7 +7,7 @@ This directory is a portable Codex template for BaSYS metadata repositories.
 - `config.toml` - project-scoped Codex configuration.
 - `mcp/basys-mcp-proxy.js` - stdio-to-HTTP proxy for the BaSYS MCP endpoint.
 - `mcp/basys-credentials.example.json` - local credentials file template.
-- `rules/default.rules` - command permission rules template.
+- `rules/bs-default.rules` - command permission rules template.
 
 ## Recommended Configuration
 

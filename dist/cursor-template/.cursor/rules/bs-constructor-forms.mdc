@@ -25,7 +25,7 @@ Compare with related artefacts:
 | Need                                                                                          | Use                                  |
 | :-------------------------------------------------------------------------------------------- | :----------------------------------- |
 | Form composed visually from a closed registry of components (most typical list / edit forms)  | **Constructor form**                 |
-| Layouts the constructor cannot express (custom dashboards, wizards, ad-hoc widgets, dialogs)  | [Programmable Form](mdc:programmable-forms.mdc) |
+| Layouts the constructor cannot express (custom dashboards, wizards, ad-hoc widgets, dialogs)  | [Programmable Form](mdc:bs-programmable-forms.mdc) |
 | No form authored at all — the platform generates one from the metaobject's metadata           | Auto form (`formKind = -1`), set in metaobject JSON |
 
 Constructor forms (`*.form.*.json`, `formKind = 1` / Constructor) and programmable forms (`*.form.*.vue`, `formKind = 0` / Programmable) are **different artefacts**. Never silently convert one into the other: the file extension, the schema and the editor in the BaSYS UI are all different.
@@ -81,7 +81,7 @@ The root JSON object is a `MetaObjectConstructorFormSettings` (see [constructorF
 | `memo` | recommended | Short Russian description of the form's purpose. |
 | `version` | yes | Integer. `1` for new forms; the server increments it on save. |
 | `display` | optional | Human-readable display string used in the menu (defaults to `title`). |
-| `childComponents` | optional | Array of programmable child components embedded inside this form. See [Programmable Forms](mdc:programmable-forms.mdc). |
+| `childComponents` | optional | Array of programmable child components embedded inside this form. See [Programmable Forms](mdc:bs-programmable-forms.mdc). |
 | `root` | yes | The root `FormElement` (always `componentName = "bs-form"`). |
 | `onInitializedScript` | optional | JavaScript executed once after the form is loaded. In the exported package this field holds the **filename** of the companion `.bjs` (`{kind}.{object}.form.{formName}.on_initialized.bjs`). The import pipeline inlines the file content automatically. |
 
@@ -186,7 +186,7 @@ In `@Event` handlers and in `command` of `pv-split-button-item`, the `value` is 
   | `standard.refresh:<table>` | Refresh the named `bs-table-view` / `bs-details-table`. |
   | `standard.clear_filters:<table>` | Reset filters of the named table to their initial state. |
   | `standard.export_excel` | Export the current list to Excel. |
-  | `standard.print` | Open the "Print" menu (print forms — see [Print Forms](mdc:print-forms.mdc)). |
+  | `standard.print` | Open the "Print" menu (print forms — see [Print Forms](mdc:bs-print-forms.mdc)). |
   | `standard.open_records` | Open the records of the current operation. |
   | `standard.open_files` | Open the files attached to the current record. |
   | `standard.create_from` | "Create from" wizard (ввод на основании). |
@@ -198,7 +198,7 @@ In `@Event` handlers and in `command` of `pv-split-button-item`, the `value` is 
   | `standard.row_dbl_click` | Hook for `bs-table-view` `@RowDblClick`. Usually opens the edit form. |
   | `standard.table_add:<table>` | Add a new row to the named `bs-details-table`. |
 
-- **Custom commands** — declared in the `commands` collection of the metaobject JSON, body stored in a separate `.bjs`. See [Commands rule](mdc:commands.mdc) for the file naming, expression body and the `$h` / `$t` / `$r` execution context. Custom command names are referenced by their `name` (e.g. `"@Click" → "mark_messages"`, `"@Click" → "сотрудники"`).
+- **Custom commands** — declared in the `commands` collection of the metaobject JSON, body stored in a separate `.bjs`. See [Commands rule](mdc:bs-commands.mdc) for the file naming, expression body and the `$h` / `$t` / `$r` execution context. Custom command names are referenced by their `name` (e.g. `"@Click" → "mark_messages"`, `"@Click" → "сотрудники"`).
 
 The parameter after a colon (e.g. `standard.refresh:list`, `standard.table_add:время`) is interpreted by the renderer for a fixed list of standard commands (`standard.table_add`, `standard.refresh`, `standard.delete`, `standard.open_files`, `standard.print`, `standard.clear_filters`) — there it identifies the target table / mode.
 
@@ -241,7 +241,7 @@ When editing an existing form:
 }
 ```
 
-`alias` is the tag name under which the child component is usable in this form. The child component itself is a separate programmable form file — see [Programmable Forms](mdc:programmable-forms.mdc). Do not edit the cross-references manually; if you need to embed a programmable component, point the user to the visual designer or update `childComponents` together with the matching `.vue` file under the same metaobject.
+`alias` is the tag name under which the child component is usable in this form. The child component itself is a separate programmable form file — see [Programmable Forms](mdc:bs-programmable-forms.mdc). Do not edit the cross-references manually; if you need to embed a programmable component, point the user to the visual designer or update `childComponents` together with the matching `.vue` file under the same metaobject.
 
 ## Принятая в проекте структура формы списка
 

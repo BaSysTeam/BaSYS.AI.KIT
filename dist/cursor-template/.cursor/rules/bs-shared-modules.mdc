@@ -52,7 +52,7 @@ If `system/schemas/sharedModuleSettings.schema.json` is not yet present locally,
 
 ## Comments
 
-**Language.** The comment language is not fixed — it follows the solution's convention (see "Communication and Comments" in `general-conventions`): the language of existing comments in the module; for a new module — the language of existing modules and neighbouring scripts of the same contour; if there is nothing to go by or the languages are mixed — ask the user. Use one language within a module. The example below uses Russian comments.
+**Language.** The comment language is not fixed — it follows the solution's convention (see "Communication and Comments" in `bs-general-conventions`): the language of existing comments in the module; for a new module — the language of existing modules and neighbouring scripts of the same contour; if there is nothing to go by or the languages are mixed — ask the user. Use one language within a module. The example below uses Russian comments.
 
 **Detail.** A module is called from many places by people who do not read its body, so every **exported** function and constant must have a **detailed** comment block right above it (JSDoc-style `/** … */`). The block must cover:
 

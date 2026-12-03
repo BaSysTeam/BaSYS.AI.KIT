@@ -13,7 +13,7 @@ description: >-
 
 Mirrors the algorithm of `BaSys.Constructor.FormBuilders.ListFormBuilder` (server-side form builder) — produces a constructor form (`formKind = 1`) and assigns it as the target metaobject's `listFormUid`.
 
-For the full constructor-form grammar (component registry, bindings, property syntax, etc.) the skill defers to the [constructor-forms](../../rules/constructor-forms.mdc) rule. This skill only encodes the list-form skeleton and the per-data-type column dispatch.
+For the full constructor-form grammar (component registry, bindings, property syntax, etc.) the skill defers to the [bs-constructor-forms](../../rules/bs-constructor-forms.mdc) rule. This skill only encodes the list-form skeleton and the per-data-type column dispatch.
 
 ## Prerequisites — Ask the User
 
@@ -265,7 +265,7 @@ Copy and track:
 
 ## Reference
 
-- [constructor-forms rule](../../rules/constructor-forms.mdc) — full grammar of `FormElement`, component registry, bindings.
+- [bs-constructor-forms rule](../../rules/bs-constructor-forms.mdc) — full grammar of `FormElement`, component registry, bindings.
 - [constructorFormSettings.schema.json](../../../system/schemas/constructorFormSettings.schema.json) — the schema the produced file must validate against.
 
 ---

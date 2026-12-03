@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Print Forms (Печатные формы)
 
-A **print form** in BaSYS is a per-instance document rendered for a specific metaobject record (by its primary key) by filling a pre-designed `.xlsx` template with values from data sources. The same template engine as for [Excel Reports](mdc:excel-reports.mdc) — `ClosedXML.Report` — is used; the difference is the binding and the trigger:
+A **print form** in BaSYS is a per-instance document rendered for a specific metaobject record (by its primary key) by filling a pre-designed `.xlsx` template with values from data sources. The same template engine as for [Excel Reports](mdc:bs-excel-reports.mdc) — `ClosedXML.Report` — is used; the difference is the binding and the trigger:
 
 - a print form **belongs to a specific metaobject** (one metaobject can have several print forms);
 - it is built **for a single object instance** identified by primary key;
@@ -30,8 +30,8 @@ Compare with related kinds:
 | Need                                                                  | Use                  |
 | :-------------------------------------------------------------------- | :------------------- |
 | Printable document for a single record by its primary key             | **Print form**       |
-| Self-standing report over a selection (regulated form, summary)       | [Excel Report](mdc:excel-reports.mdc) |
-| Interactive table / chart / dashboard / KPI                           | [Data View](mdc:data-view-reports.mdc) |
+| Self-standing report over a selection (regulated form, summary)       | [Excel Report](mdc:bs-excel-reports.mdc) |
+| Interactive table / chart / dashboard / KPI                           | [Data View](mdc:bs-data-view-reports.mdc) |
 
 If the same `.xlsx` layout must be available both as a printable doc on a record and as a standalone report — usually the print form is enough; do not duplicate it as an Excel report unless the user explicitly asks.
 
@@ -225,7 +225,7 @@ Naming the source `header` lets the template keep using `{{header.number}}` / `{
 
 ### Supported Return Types
 
-Same as Excel reports — see the [excel-reports rule](mdc:excel-reports.mdc) for the full table. Quick recap:
+Same as Excel reports — see the [bs-excel-reports rule](mdc:bs-excel-reports.mdc) for the full table. Quick recap:
 
 | Return type                       | Access in template                                | Notes                                                                                                  |
 | :-------------------------------- | :------------------------------------------------ | :----------------------------------------------------------------------------------------------------- |

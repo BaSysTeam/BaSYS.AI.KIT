@@ -12,7 +12,7 @@ Documentation: https://basysteam.github.io/BaSys.Docs/ru/reporting/excelReport.h
 
 ## When to Use
 
-Prefer Excel reports over [Data Views](mdc:data-view-reports.mdc) **only** when the user's request requires one of:
+Prefer Excel reports over [Data Views](mdc:bs-data-view-reports.mdc) **only** when the user's request requires one of:
 
 - **regulated reporting** — fixed government / industry forms where every cell is a separate calculation and the layout is strictly defined;
 - **printable document forms** — invoices, waybills, acts, contracts, applications that must match an established sample exactly;

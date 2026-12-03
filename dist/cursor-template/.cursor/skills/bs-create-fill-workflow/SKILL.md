@@ -20,7 +20,7 @@ description: >-
 
 # Create Fill Workflow (Процесс первоначального заполнения)
 
-A **fill workflow** is a [workflow](../../rules/workflows.mdc) that seeds a storable metaobject with a fixed, code-defined list of values. It is the standard pattern for filling reference data once (после создания / разворачивания базы) and being able to re-run safely as a no-op when nothing is missing.
+A **fill workflow** is a [workflow](../../rules/bs-workflows.mdc) that seeds a storable metaobject with a fixed, code-defined list of values. It is the standard pattern for filling reference data once (после создания / разворачивания базы) and being able to re-run safely as a no-op when nothing is missing.
 
 The workflow has **exactly two steps**:
 
@@ -29,7 +29,7 @@ The workflow has **exactly two steps**:
 | 1 | `java_script` | `data` | Build a `DataTable` with the rows in code (companion `.bjs` file). |
 | 2 | `data_object_loader` | `load` | Save the rows. `saveRegime = 1` (Create) + `searchBy` ensures no duplicates on re-run. |
 
-Use this skill **only** when the user wants to fill a metaobject with a fixed set of values defined in JS code. For Excel-driven import use [bs-excel-import-to-detail](../bs-excel-import-to-detail/SKILL.md). For per-row processing use an `iterator` step (see [workflows rule](../../rules/workflows.mdc)).
+Use this skill **only** when the user wants to fill a metaobject with a fixed set of values defined in JS code. For Excel-driven import use [bs-excel-import-to-detail](../bs-excel-import-to-detail/SKILL.md). For per-row processing use an `iterator` step (see [bs-workflows rule](../../rules/bs-workflows.mdc)).
 
 ---
 
@@ -315,5 +315,5 @@ Copy and track:
 - **Operations / documents (документы)** — нельзя «залить» через data_object_loader как ряд строк-документов с автоматическими записями в регистрах; для bootstrap-операций нужен отдельный сценарий (вне этой skill).
 - **Records registers (регистры записей)** — записываются автоматически при проведении операций через `recordsSettings`. Прямая загрузка через loader не предусмотрена.
 - **Excel-driven import** — см. [bs-excel-import-to-detail](../bs-excel-import-to-detail/SKILL.md).
-- **Per-row HTTP / SMTP / branching** — нужны iterator / http_connector / if-шаги, см. [workflows rule](../../rules/workflows.mdc).
+- **Per-row HTTP / SMTP / branching** — нужны iterator / http_connector / if-шаги, см. [bs-workflows rule](../../rules/bs-workflows.mdc).
 - **Update mode** — данная skill всегда использует `saveRegime = 1` (Create). Если требуется массовое обновление существующих записей — нужен другой процесс (`saveRegime = 0` или `2`) и явное согласие пользователя на перезапись.
