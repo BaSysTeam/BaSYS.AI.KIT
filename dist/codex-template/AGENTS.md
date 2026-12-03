@@ -57,16 +57,16 @@ before editing that area:
 Repo-scoped Codex skills live in `.agents/skills/`. Use them for repeatable
 creation workflows, especially:
 
-- `create-catalog`
-- `create-enum`
-- `create-register`
-- `create-records`
-- `create-operation`
-- `create-list-form`
-- `create-edit-form`
-- `create-fill-workflow`
-- `excel-import-to-detail`
-- `refactor-to-shared-modules`
+- `bs-create-catalog`
+- `bs-create-enum`
+- `bs-create-register`
+- `bs-create-records`
+- `bs-create-operation`
+- `bs-create-list-form`
+- `bs-create-edit-form`
+- `bs-create-fill-workflow`
+- `bs-excel-import-to-detail`
+- `bs-refactor-to-shared-modules`
 
 When a task matches one of these workflows, load the skill first and follow its
 checklist. If a skill and a reference document both apply, use the skill for the

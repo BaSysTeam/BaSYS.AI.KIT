@@ -38,6 +38,8 @@ Copy-Item -Recurse -Force .\dist\codex-template\.codex C:\Path\To\Your\Project\
 
 После копирования откройте проект в выбранном AI-инструменте. Настройки, правила и skills будут находиться внутри папки проекта.
 
+При обновлении BaSYS.AI.KIT удалите из проекта старые папки скилов этого набора, для которых появились одноимённые папки с префиксом `bs-`. Обычное копирование оставляет обе версии.
+
 Для подключения к BaSYS MCP-серверу создайте файл с учетными данными на основе примера:
 
 - `dist/cursor-template/.cursor/basys-credentials.example.json`
@@ -89,6 +91,8 @@ Copy-Item -Recurse -Force .\dist\codex-template\.codex C:\Path\To\Your\Project\
 Also merge `dist/codex-template/gitignore.codex-snippet` into the target project `.gitignore`.
 
 After copying, open the project in the selected AI tool. The settings, rules, and skills will be available inside the project folder.
+
+When upgrading BaSYS.AI.KIT, remove the old skill folders from this kit that now have a matching folder with the `bs-` prefix. Copying the update leaves both versions in the project.
 
 To connect to the BaSYS MCP server, create a credentials file based on the provided example:
 
