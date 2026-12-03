@@ -10,6 +10,8 @@ BaSYS.AI.KIT - готовый набор настроек, правил и skill
 - OpenCode: `dist/opencode-template`
 - Codex: `dist/codex-template`
 
+[Выпуски на GitHub](https://github.com/BaSysTeam/BaSYS.AI.KIT/releases) · [История изменений](CHANGELOG.md)
+
 ### Использование
 
 Чтобы подключить подготовленные настройки, просто скопируйте нужные папки из `dist` в папку вашего проекта.
@@ -64,6 +66,8 @@ The repository contains prepared configurations for:
 - Cursor: `dist/cursor-template`
 - OpenCode: `dist/opencode-template`
 - Codex: `dist/codex-template`
+
+[GitHub releases](https://github.com/BaSysTeam/BaSYS.AI.KIT/releases) · [Changelog (Russian)](CHANGELOG.md)
 
 ### Usage
 
